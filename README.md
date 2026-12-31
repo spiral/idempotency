@@ -1,11 +1,28 @@
-# Idempotency
+<p align="center">
+    <a href="https://spiral.dev"><img alt="Spiral Framework" src="https://user-images.githubusercontent.com/773481/228578125-8e0ad713-905f-4450-a473-5839bd650472.png" style="width: 6in; display: block"></a>
+</p>
+
+<p align="center">Idempotency guarantees for Spiral Framework operations</p>
+
+<div align="center">
+
+[![Sponsor](https://img.shields.io/static/v1?style=for-the-badge&label=&message=Sponsor&logo=githubsponsors&logoColor=white&color=%23EA4AAA)](https://github.com/sponsors/spiral)
+
+[![Psalm Level](https://shepherd.dev/github/spiral/idempotency/level.svg)](https://shepherd.dev/github/spiral/idempotency)
+[![Type Coverage](https://shepherd.dev/github/spiral/idempotency/coverage.svg)](https://shepherd.dev/github/spiral/idempotency)
+
+</div>
+
+<br />
 
 The package protects operations from duplicated side-effects on retries in Spiral Framework
-applications. It ships two mechanisms with different guarantees — an **AtLeastOnce** lease
-(lock + fencing token + response cache) and an **ExactlyOnce-effect** transactional inbox —
-behind one declarative `#[Idempotent]` attribute and one programmatic API.
+applications. It ships mechanisms with different guarantees — an **AtLeastOnce** lease
+(lock + fencing token + response cache), an **AtMostOnce** dedup-guard and an **ExactlyOnce-effect**
+transactional inbox — behind one declarative `#[Idempotent]` attribute and one programmatic API.
 
-## Installation
+## Get Started
+
+### Installation
 
 ```bash
 composer require spiral/idempotency
@@ -13,8 +30,8 @@ composer require spiral/idempotency
 
 [![PHP](https://img.shields.io/packagist/php-v/spiral/idempotency.svg?style=flat-square&logo=php)](https://packagist.org/packages/spiral/idempotency)
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/spiral/idempotency.svg?style=flat-square&logo=packagist)](https://packagist.org/packages/spiral/idempotency)
-[![License](https://img.shields.io/packagist/l/spiral/idempotency.svg?style=flat-square)](https://packagist.org/packages/spiral/idempotency)
-[![Total downloads](https://img.shields.io/packagist/dt/spiral/idempotency.svg?style=flat-square)](https://packagist.org/packages/spiral/idempotency/stats)
+[![License](https://img.shields.io/packagist/l/spiral/idempotency.svg?style=flat-square)](LICENSE.md)
+[![Total Downloads](https://img.shields.io/packagist/dt/spiral/idempotency.svg?style=flat-square)](https://packagist.org/packages/spiral/idempotency/stats)
 
 Optional packages:
 
@@ -711,3 +728,22 @@ Three ways to keep the replay identical to the first attempt, best first:
 > The default `PhpSerializer` unserializes blobs read from the idempotency tables. The trust
 > boundary is the table itself: if several services or roles can write to that database, bind a
 > JSON serializer and keep the operation results JSON-safe.
+
+## Agent skills
+
+Idempotency comes with the `spiral-idempotency` [Agent Skill](https://agentskills.io) for coding agents such as
+Claude Code and Codex, so an agent can wire the bootloaders and config, make HTTP, queue, gRPC and event handlers
+idempotent with `#[Idempotent]`, choose a guarantee and debug replays and lock conflicts.
+
+Install the [llm/skills](https://github.com/roxblnfk/skills) Composer plugin:
+
+```bash
+composer require --dev llm/skills
+```
+
+On every `composer install` and `update` the plugin copies the skills of the project's
+packages into `.agents/skills/`, so they match the installed version of Idempotency. The
+first time, it offers to link them into the agent directories the project has, such as
+`.claude/skills/` for Claude Code.
+
+→ [Agent skills](skills/README.md)
