@@ -39,6 +39,7 @@ final readonly class QueueRetryMiddleware implements ResolutionMiddleware
         private int $maxLockRetries = 10,
     ) {}
 
+    #[\Override]
     public function process(IdempotencyCall $call, callable $next): mixed
     {
         $executed = false;

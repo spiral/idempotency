@@ -55,6 +55,7 @@ final class CycleAtMostOnceConfig extends StorageConfig
         public readonly Guarantee $guarantee = Guarantee::AtMostOnce,
     ) {}
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return $this->guarantee;
@@ -63,6 +64,7 @@ final class CycleAtMostOnceConfig extends StorageConfig
     /**
      * @return class-string<StorageFactory>
      */
+    #[\Override]
     public function factory(): string
     {
         return CycleAtMostOnceFactory::class;

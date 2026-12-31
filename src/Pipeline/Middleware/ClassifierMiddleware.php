@@ -26,6 +26,7 @@ final readonly class ClassifierMiddleware implements ExecutionMiddleware
         private FailureClassifier $classifier,
     ) {}
 
+    #[\Override]
     public function process(ExecutionCall $call, callable $next): mixed
     {
         try {

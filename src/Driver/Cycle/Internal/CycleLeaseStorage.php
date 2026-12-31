@@ -37,6 +37,7 @@ final readonly class CycleLeaseStorage implements LeaseStorage
         private string $table = 'idempotency',
     ) {}
 
+    #[\Override]
     public function acquire(string $key, string $token, int $lockTtl): bool
     {
         $now = $this->now();
@@ -68,6 +69,7 @@ final readonly class CycleLeaseStorage implements LeaseStorage
         return $taken === 1;
     }
 
+    #[\Override]
     public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): bool
     {
         $affected = $this->db->update(
@@ -85,16 +87,19 @@ final readonly class CycleLeaseStorage implements LeaseStorage
         return $affected === 1;
     }
 
+    #[\Override]
     public function abort(string $key, string $token): bool
     {
         return $this->db->delete($this->table, ['key' => $key, 'token' => $token])->run() === 1;
     }
 
+    #[\Override]
     public function error(string $key, string $token): bool
     {
         return $this->abort($key, $token);
     }
 
+    #[\Override]
     public function renew(string $key, string $token, int $lockTtl): bool
     {
         $affected = $this->db->update(
@@ -113,6 +118,7 @@ final readonly class CycleLeaseStorage implements LeaseStorage
         return $this->ownsProcessing($key, $token);
     }
 
+    #[\Override]
     public function read(string $key): ?StoredEntry
     {
         $row = $this->db->select()->from($this->table)->where('key', $key)->run()->fetch();

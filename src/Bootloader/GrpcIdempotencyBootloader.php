@@ -56,11 +56,13 @@ use Spiral\Idempotency\KeyResolver;
  */
 final class GrpcIdempotencyBootloader extends Bootloader
 {
+    #[\Override]
     public function defineDependencies(): array
     {
         return [IdempotencyBootloader::class];
     }
 
+    #[\Override]
     public function defineBindings(): array
     {
         return [

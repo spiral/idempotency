@@ -31,6 +31,7 @@ final class DefaultKeyResolver implements KeyResolver
         private readonly string $hashAlgo = 'sha256',
     ) {}
 
+    #[\Override]
     public function resolve(?string $raw, ?string $parentKey = null): string
     {
         $material = $raw === null ? '' : \trim($raw);

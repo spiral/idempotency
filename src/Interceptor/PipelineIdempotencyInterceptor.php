@@ -81,6 +81,7 @@ final class PipelineIdempotencyInterceptor implements IdempotencyInterceptor
         private readonly FailurePolicy $failurePolicy = FailurePolicy::Cache,
     ) {}
 
+    #[\Override]
     public function intercept(CallContextInterface $context, HandlerInterface $handler): mixed
     {
         $attribute = $this->attribute($context->getTarget());

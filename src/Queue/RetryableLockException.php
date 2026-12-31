@@ -36,11 +36,13 @@ final class RetryableLockException extends \RuntimeException implements Retryabl
         parent::__construct($previous->getMessage(), 0, $previous);
     }
 
+    #[\Override]
     public function isRetryable(): bool
     {
         return true;
     }
 
+    #[\Override]
     public function getRetryPolicy(): ?RetryPolicyInterface
     {
         // Clamp the delay to >= 1 so a `retryAfter` of 0 does not spin a hot retry loop. Constant delay

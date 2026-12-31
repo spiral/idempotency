@@ -30,6 +30,7 @@ use Spiral\Idempotency\Pipeline\ExecutionMiddleware;
  */
 final readonly class FiberRenewalMiddleware implements ExecutionMiddleware
 {
+    #[\Override]
     public function process(ExecutionCall $call, callable $next): mixed
     {
         $fiber = new \Fiber(static fn(): mixed => $next($call));

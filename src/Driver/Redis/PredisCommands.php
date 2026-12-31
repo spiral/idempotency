@@ -15,17 +15,20 @@ final readonly class PredisCommands implements RedisCommands
         private \Predis\ClientInterface $client,
     ) {}
 
+    #[\Override]
     public function eval(string $script, array $keys, array $args): mixed
     {
         return $this->client->eval($script, \count($keys), ...$keys, ...$args);
     }
 
+    #[\Override]
     public function hgetall(string $key): array
     {
         /** @var array<string, string> */
         return $this->client->hgetall($key);
     }
 
+    #[\Override]
     public function pttl(string $key): int
     {
         return (int) $this->client->pttl($key);

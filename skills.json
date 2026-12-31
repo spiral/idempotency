@@ -1,8 +1,9 @@
 {
     "$schema": "https://raw.githubusercontent.com/roxblnfk/skills/master/resources/skills.schema.json",
-    "target": ".claude/skills",
-    "discovery": true,
+    "target": ".agents/skills",
+    "aliases": [".claude/skills"],
     "sources": [
+        { "from": "dir", "path": "skills" },
         {
             "from": "github",
             "package": "mattpocock/skills",

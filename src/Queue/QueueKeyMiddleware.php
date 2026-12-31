@@ -50,6 +50,7 @@ final readonly class QueueKeyMiddleware implements ResolutionMiddleware
         private bool $fallbackToJobId = false,
     ) {}
 
+    #[\Override]
     public function process(IdempotencyCall $call, callable $next): mixed
     {
         if ($call->key !== null) {

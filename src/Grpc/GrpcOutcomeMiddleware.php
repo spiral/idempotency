@@ -121,6 +121,7 @@ final readonly class GrpcOutcomeMiddleware implements ResolutionMiddleware
         $this->classifier = $classifier ?? new DefaultFailureClassifier();
     }
 
+    #[\Override]
     public function process(IdempotencyCall $call, callable $next): mixed
     {
         $executed = false;
@@ -193,6 +194,7 @@ final readonly class GrpcOutcomeMiddleware implements ResolutionMiddleware
      */
     private function retryInfo(int $retryAfter): array
     {
+        /** @psalm-suppress MissingExtensionRequirement google/protobuf ships a pure-PHP Duration; ext-protobuf is optional */
         return [new RetryInfo(['retry_delay' => new Duration(['seconds' => $retryAfter])])];
     }
 

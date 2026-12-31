@@ -25,6 +25,7 @@ final readonly class AtMostOnceContext implements IdempotencyContext
         private string $key,
     ) {}
 
+    #[\Override]
     public function getKey(): string
     {
         return $this->key;
