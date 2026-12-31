@@ -25,6 +25,7 @@ use Spiral\Idempotency\StorageServices;
  */
 final readonly class MemoryLeaseFactory implements StorageFactory
 {
+    #[\Override]
     public function create(StorageConfig $config, StorageServices $services): Idempotency
     {
         if (!$config instanceof MemoryLeaseConfig) {

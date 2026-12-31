@@ -33,6 +33,7 @@ final class IdempotencyTablesGenerator implements GeneratorInterface
         private readonly SchemaNaming $naming,
     ) {}
 
+    #[\Override]
     public function run(Registry $registry): Registry
     {
         foreach ($this->config->getStorages() as $alias => $storage) {
@@ -61,6 +62,7 @@ final class IdempotencyTablesGenerator implements GeneratorInterface
 
     /**
      * @param non-empty-string $role
+     * @return Entity<object>
      */
     private function entity(string $role, TableDefinition $definition): Entity
     {

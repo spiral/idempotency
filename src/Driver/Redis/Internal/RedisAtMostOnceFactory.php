@@ -24,6 +24,7 @@ final readonly class RedisAtMostOnceFactory implements StorageFactory
         private ContainerInterface $container,
     ) {}
 
+    #[\Override]
     public function create(StorageConfig $config, StorageServices $services): Idempotency
     {
         if (!$config instanceof RedisAtMostOnceConfig) {

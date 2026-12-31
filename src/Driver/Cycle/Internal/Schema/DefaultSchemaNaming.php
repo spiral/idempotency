@@ -16,6 +16,7 @@ use Spiral\Idempotency\Driver\Cycle\Schema\SchemaNaming;
  */
 final class DefaultSchemaNaming implements SchemaNaming
 {
+    #[\Override]
     public function role(string $alias, StorageConfig $config): string
     {
         return 'idempotency:' . $alias;

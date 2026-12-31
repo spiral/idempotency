@@ -88,11 +88,13 @@ final readonly class RedisAtMostOnceDriver implements Idempotency, GuaranteeProv
         $this->serializer = $serializer ?? new PhpSerializer();
     }
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return Guarantee::AtMostOnce;
     }
 
+    #[\Override]
     public function execute(string $key, \Closure $operation, ?ExecuteOptions $options = null): mixed
     {
         // $options->lockTtl is meaningless here (no lock), and $options->failurePolicy is ignored on

@@ -45,6 +45,7 @@ final class RedisLeaseConfig extends StorageConfig
         public readonly Guarantee $guarantee = Guarantee::AtLeastOnce,
     ) {}
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return $this->guarantee;
@@ -53,6 +54,7 @@ final class RedisLeaseConfig extends StorageConfig
     /**
      * @return class-string<StorageFactory>
      */
+    #[\Override]
     public function factory(): string
     {
         return RedisLeaseFactory::class;

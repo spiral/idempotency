@@ -65,6 +65,7 @@ final class RedisAtMostOnceConfig extends StorageConfig
         public readonly Guarantee $guarantee = Guarantee::AtMostOnce,
     ) {}
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return $this->guarantee;
@@ -73,6 +74,7 @@ final class RedisAtMostOnceConfig extends StorageConfig
     /**
      * @return class-string<StorageFactory>
      */
+    #[\Override]
     public function factory(): string
     {
         return RedisAtMostOnceFactory::class;

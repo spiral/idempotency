@@ -44,6 +44,7 @@ use Spiral\Serializer\SerializerInterface;
  */
 final class IdempotencyBootloader extends Bootloader
 {
+    #[\Override]
     public function defineSingletons(): array
     {
         return [

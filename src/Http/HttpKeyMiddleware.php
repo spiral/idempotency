@@ -35,6 +35,7 @@ final readonly class HttpKeyMiddleware implements ResolutionMiddleware
         private string $field = 'key',
     ) {}
 
+    #[\Override]
     public function process(IdempotencyCall $call, callable $next): mixed
     {
         if ($call->key !== null) {

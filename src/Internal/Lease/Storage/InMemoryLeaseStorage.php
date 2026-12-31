@@ -27,6 +27,7 @@ final class InMemoryLeaseStorage implements LeaseStorage
         private readonly ClockInterface $clock,
     ) {}
 
+    #[\Override]
     public function acquire(string $key, string $token, int $lockTtl): bool
     {
         if ($this->live($key) !== null) {
@@ -45,6 +46,7 @@ final class InMemoryLeaseStorage implements LeaseStorage
         return true;
     }
 
+    #[\Override]
     public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): bool
     {
         $entry = $this->owned($key, $token);
@@ -64,6 +66,7 @@ final class InMemoryLeaseStorage implements LeaseStorage
         return true;
     }
 
+    #[\Override]
     public function abort(string $key, string $token): bool
     {
         if ($this->owned($key, $token) === null) {
@@ -74,11 +77,13 @@ final class InMemoryLeaseStorage implements LeaseStorage
         return true;
     }
 
+    #[\Override]
     public function error(string $key, string $token): bool
     {
         return $this->abort($key, $token);
     }
 
+    #[\Override]
     public function renew(string $key, string $token, int $lockTtl): bool
     {
         $entry = $this->owned($key, $token);
@@ -98,6 +103,7 @@ final class InMemoryLeaseStorage implements LeaseStorage
         return true;
     }
 
+    #[\Override]
     public function read(string $key): ?StoredEntry
     {
         return $this->live($key);

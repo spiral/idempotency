@@ -70,6 +70,7 @@ final readonly class IdempotentListenerFactory implements ListenerFactoryInterfa
         private FailurePolicy $failurePolicy = FailurePolicy::Release,
     ) {}
 
+    #[\Override]
     public function create(string|object $listener, string $method): \Closure
     {
         $inner = $this->factory->create($listener, $method);

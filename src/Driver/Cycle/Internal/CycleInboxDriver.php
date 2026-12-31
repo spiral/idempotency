@@ -57,11 +57,13 @@ final readonly class CycleInboxDriver implements Idempotency, GuaranteeProvider
         $this->serializer = $serializer ?? new PhpSerializer();
     }
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return Guarantee::ExactlyOnce;
     }
 
+    #[\Override]
     public function execute(string $key, \Closure $operation, ?ExecuteOptions $options = null): mixed
     {
         // $options->lockTtl is intentionally ignored: an inbox enforces mutual exclusion via the row

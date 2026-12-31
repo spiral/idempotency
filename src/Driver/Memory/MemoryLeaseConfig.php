@@ -36,6 +36,7 @@ final class MemoryLeaseConfig extends StorageConfig
         public readonly Guarantee $guarantee = Guarantee::AtLeastOnce,
     ) {}
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return $this->guarantee;
@@ -44,6 +45,7 @@ final class MemoryLeaseConfig extends StorageConfig
     /**
      * @return class-string<StorageFactory>
      */
+    #[\Override]
     public function factory(): string
     {
         return MemoryLeaseFactory::class;

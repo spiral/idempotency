@@ -25,6 +25,7 @@ final class AddIndexModifier implements SchemaModifierInterface
         private readonly array $columns,
     ) {}
 
+    #[\Override]
     public function withRole(string $role): static
     {
         $clone = clone $this;
@@ -33,11 +34,13 @@ final class AddIndexModifier implements SchemaModifierInterface
         return $clone;
     }
 
+    #[\Override]
     public function compute(Registry $registry): void
     {
         // Nothing to compute: the columns are declared by the generator's fields.
     }
 
+    #[\Override]
     public function render(Registry $registry): void
     {
         if ($this->columns === []) {
@@ -48,6 +51,7 @@ final class AddIndexModifier implements SchemaModifierInterface
         $registry->getTableSchema($entity)->index($this->columns);
     }
 
+    #[\Override]
     public function modifySchema(array &$schema): void
     {
         // No ORM-schema changes needed.

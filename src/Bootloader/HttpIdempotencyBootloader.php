@@ -57,11 +57,13 @@ use Spiral\Idempotency\KeyResolver;
  */
 final class HttpIdempotencyBootloader extends Bootloader
 {
+    #[\Override]
     public function defineDependencies(): array
     {
         return [IdempotencyBootloader::class];
     }
 
+    #[\Override]
     public function defineBindings(): array
     {
         return [

@@ -29,11 +29,13 @@ final class MisconfigurationException extends IdempotencyException implements Fr
         parent::__construct($message, $code, $previous);
     }
 
+    #[\Override]
     public function getName(): string
     {
         return 'Idempotency misconfiguration';
     }
 
+    #[\Override]
     public function getSolution(): ?string
     {
         return $this->solution;
