@@ -27,7 +27,7 @@
         "infection/infection": "^0.33.2",
         "llm/skills": "dev-master",
         "nyholm/psr7": "^1.8",
-        "predis/predis": "^2.2",
+        "predis/predis": "^3.0",
         "psr/http-factory": "^1.0",
         "psr/http-message": "^1.1 || ^2.0",
         "spiral/cycle-bridge": "^2.13",
