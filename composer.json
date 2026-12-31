@@ -37,7 +37,7 @@
         "spiral/queue": "^3.15",
         "spiral/roadrunner-bridge": "^4.0",
         "spiral/roadrunner-grpc": "^3.6",
-        "testo/testo": "^0.10.20",
+        "testo/testo": "^0.10.63",
         "vimeo/psalm": "^7"
     },
     "suggest": {
