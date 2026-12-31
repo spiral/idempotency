@@ -74,15 +74,15 @@
         "psalm": "psalm",
         "infect": [
             "@putenv XDEBUG_MODE=coverage",
-            "infection --threads=max"
+            "infection --threads=max --min-msi=80 --min-covered-msi=80"
         ],
         "infect:ci": [
             "@putenv XDEBUG_MODE=coverage",
-            "infection --ansi --threads=max --logger-github --show-mutations=0"
+            "infection --ansi --threads=max --logger-github --show-mutations=0 --min-msi=80 --min-covered-msi=80"
         ],
         "infect:ci-diff": [
             "@putenv XDEBUG_MODE=coverage",
-            "infection --ansi --threads=max --logger-github --show-mutations=0 --git-diff-lines --ignore-msi-with-no-mutations"
+            "infection --ansi --threads=max --logger-github --show-mutations=0 --min-msi=80 --min-covered-msi=80 --git-diff-lines --ignore-msi-with-no-mutations"
         ]
     },
     "minimum-stability": "dev",
