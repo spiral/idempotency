@@ -11,6 +11,7 @@ Makefile               export-ignore
 Dockerfile             export-ignore
 infection.*            export-ignore
 tests                  export-ignore
+vendor-bin             export-ignore
 docs                   export-ignore
 resources              export-ignore
 CLAUDE.md              export-ignore

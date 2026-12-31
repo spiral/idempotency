@@ -11,6 +11,9 @@ use Cycle\ORM\ORM;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Schema;
 use Cycle\Transaction\Internal\TransactionImpl;
+use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 use Spiral\Core\Container;
 use Spiral\Idempotency\Bootloader\IdempotencyBootloader;
 use Spiral\Idempotency\Config\IdempotencyConfig;
@@ -483,6 +486,33 @@ abstract class CycleStorageTestCase extends DatabaseTestCase
         Assert::same($calls, 1);
     }
 
+    public function atMostOnceFailedResultCacheDoesNotFailTheEffect(): void
+    {
+        $key = $this->key();
+        $logger = new class extends AbstractLogger {
+            /** @var list<string> */
+            public array $levels = [];
+
+            public function log($level, \Stringable|string $message, array $context = []): void
+            {
+                $this->levels[] = (string) $level;
+            }
+        };
+        $driver = $this->atMostOnceDriver(cacheResult: true, logger: $logger);
+        $calls = 0;
+        $result = static fn(): int => 1;
+        $op = static function () use (&$calls, $result): \Closure {
+            ++$calls;
+            return $result;
+        };
+
+        // A closure cannot be serialized: the cache write fails after the effect ran.
+        Assert::same($driver->execute($key, $op), $result);
+        Assert::same($logger->levels, [LogLevel::WARNING]);
+        $this->assertOutcomeUnknown($driver, $key, $op, final: false);
+        Assert::same($calls, 1);
+    }
+
     public function atMostOnceCachedResultMissingAfterFailureIsUnknown(): void
     {
         // The first run never reached the result write: the cache is on, yet there is nothing to replay.
@@ -768,13 +798,14 @@ abstract class CycleStorageTestCase extends DatabaseTestCase
         }
     }
 
-    private function atMostOnceDriver(bool $cacheResult = false): CycleAtMostOnceDriver
+    private function atMostOnceDriver(bool $cacheResult = false, ?LoggerInterface $logger = null): CycleAtMostOnceDriver
     {
         return new CycleAtMostOnceDriver(
             fn(): DatabaseInterface => $this->db(),
             new MutableClock(),
             table: 'idempotency_at_most_once',
             cacheResult: $cacheResult,
+            logger: $logger,
         );
     }
 
