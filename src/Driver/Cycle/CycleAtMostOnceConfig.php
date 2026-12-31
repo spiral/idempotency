@@ -20,7 +20,7 @@ use Spiral\Idempotency\StorageFactory;
  * Set {@see $cacheResult} to also store and replay the operation result — best-effort only: the marker
  * and the result are not committed atomically, so a crash between them loses the cache (not the dedup),
  * and that duplicate throws the same exception.
- * Atomic marker + result is the upgrade to {@see \Spiral\Idempotency\Driver\Cycle\CycleInboxConfig}.
+ * Atomic marker + result is the upgrade to {@see CycleInboxConfig}.
  *
  * Security: with {@see $cacheResult} on, results are (de)serialized by the storage's
  * {@see \Spiral\Serializer\SerializerInterface}; the default {@see \Spiral\Serializer\Serializer\PhpSerializer}
@@ -39,7 +39,7 @@ final class CycleAtMostOnceConfig extends StorageConfig
      *        {@see \Spiral\Idempotency\Exception\OutcomeUnknownException})
      * @param int|null $retentionTtl dedup-marker retention, seconds. `null` (default) keeps markers
      *        forever (the "at most once" guarantee never weakens; GC skips this storage). A positive
-     *        value lets {@see \Spiral\Idempotency\Driver\Cycle\CycleGarbageCollector} delete rows whose
+     *        value lets {@see CycleGarbageCollector} delete rows whose
      *        `create_time` is older than `now - retentionTtl`.
      *        IMPORTANT: enabling retention narrows the deduplication window — once a marker is swept, a
      *        delayed duplicate (late redelivery/replay) is no longer recognized and RE-EXECUTES, so the

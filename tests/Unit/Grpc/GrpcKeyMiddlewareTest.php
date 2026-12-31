@@ -56,32 +56,6 @@ final class FakeGrpcContext implements ContextInterface
 #[Covers(GrpcKeyMiddleware::class)]
 final class GrpcKeyMiddlewareTest
 {
-    /**
-     * @param array<string, mixed> $metadata
-     */
-    private function grpcContext(array $metadata = []): CallContext
-    {
-        $target = Target::fromReflectionMethod(
-            new \ReflectionMethod(GrpcServiceFixture::class, 'handle'),
-            new GrpcServiceFixture(),
-        );
-
-        // The gRPC context (metadata carrier) travels as the first positional call argument; the decoded
-        // request message would be the second (a dummy stdClass here, unused by this middleware).
-        return new CallContext($target, [new FakeGrpcContext($metadata), new \stdClass()]);
-    }
-
-    private function call(mixed $context, ?string $key = null, ?string $keyScope = null): IdempotencyCall
-    {
-        return new IdempotencyCall(
-            context: $context,
-            operation: static fn(): mixed => null,
-            options: new ExecuteOptions(),
-            key: $key,
-            keyScope: $keyScope,
-        );
-    }
-
     public function passesThroughWhenKeyAlreadyResolved(): void
     {
         $middleware = new GrpcKeyMiddleware(new DefaultKeyResolver());
@@ -178,5 +152,31 @@ final class GrpcKeyMiddlewareTest
         Expect::exception(MissingKeyException::class);
 
         $middleware->process($call, static fn(IdempotencyCall $call): mixed => null);
+    }
+
+    /**
+     * @param array<string, mixed> $metadata
+     */
+    private function grpcContext(array $metadata = []): CallContext
+    {
+        $target = Target::fromReflectionMethod(
+            new \ReflectionMethod(GrpcServiceFixture::class, 'handle'),
+            new GrpcServiceFixture(),
+        );
+
+        // The gRPC context (metadata carrier) travels as the first positional call argument; the decoded
+        // request message would be the second (a dummy stdClass here, unused by this middleware).
+        return new CallContext($target, [new FakeGrpcContext($metadata), new \stdClass()]);
+    }
+
+    private function call(mixed $context, ?string $key = null, ?string $keyScope = null): IdempotencyCall
+    {
+        return new IdempotencyCall(
+            context: $context,
+            operation: static fn(): mixed => null,
+            options: new ExecuteOptions(),
+            key: $key,
+            keyScope: $keyScope,
+        );
     }
 }

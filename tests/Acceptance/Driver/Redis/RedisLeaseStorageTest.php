@@ -36,7 +36,6 @@ use Testo\Test;
 final class RedisLeaseStorageTest
 {
     private static int $sequence = 0;
-
     private ?\Predis\Client $client = null;
 
     // ----------------------------------------------------------------- CAS semantics

@@ -12,9 +12,13 @@ namespace Spiral\Idempotency\Lease;
  */
 enum LeaseState: string
 {
-    /** Held by an in-flight owner; lives for the (short) lock TTL. */
+    /**
+     * Held by an in-flight owner; lives for the (short) lock TTL.
+     */
     case Processing = 'PROCESSING';
 
-    /** Terminal success/domain-failure; lives for the (long) retention TTL, replayed on repeat. */
+    /**
+     * Terminal success/domain-failure; lives for the (long) retention TTL, replayed on repeat.
+     */
     case Completed = 'COMPLETED';
 }

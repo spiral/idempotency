@@ -7,6 +7,7 @@ namespace Spiral\Idempotency\Tests\Unit\Bootloader;
 use Psr\Container\ContainerInterface;
 use Spiral\Core\Container;
 use Spiral\Core\Scope;
+use Spiral\Idempotency\ArgumentKeyResolver;
 use Spiral\Idempotency\Attribute\Idempotent;
 use Spiral\Idempotency\Bootloader\QueueIdempotencyBootloader;
 use Spiral\Idempotency\Config\IdempotencyConfig;
@@ -14,14 +15,13 @@ use Spiral\Idempotency\Exception\MisconfigurationException;
 use Spiral\Idempotency\FailurePolicy;
 use Spiral\Idempotency\Guarantee;
 use Spiral\Idempotency\IdempotencyRegistry;
-use Spiral\Idempotency\Tests\Unit\Stub\RecordingHandler;
-use Spiral\Idempotency\Tests\Unit\Stub\RecordingIdempotency;
-use Spiral\Idempotency\Interceptor\PipelineIdempotencyInterceptor;
 use Spiral\Idempotency\Interceptor\IdempotencyInterceptor;
-use Spiral\Idempotency\ArgumentKeyResolver;
+use Spiral\Idempotency\Interceptor\PipelineIdempotencyInterceptor;
 use Spiral\Idempotency\Internal\Key\DefaultArgumentKeyResolver;
 use Spiral\Idempotency\Internal\Key\DefaultKeyResolver;
 use Spiral\Idempotency\KeyResolver;
+use Spiral\Idempotency\Tests\Unit\Stub\RecordingHandler;
+use Spiral\Idempotency\Tests\Unit\Stub\RecordingIdempotency;
 use Spiral\Interceptors\Context\CallContext;
 use Spiral\Interceptors\Context\CallContextInterface;
 use Spiral\Interceptors\HandlerInterface;
@@ -51,50 +51,6 @@ final class QueueAnnotatedFixture
 #[Covers(QueueIdempotencyBootloader::class)]
 final class QueueIdempotencyBootloaderTest
 {
-    /**
-     * The interceptor dependencies an application container would provide.
-     */
-    private function container(): Container
-    {
-        $container = new Container();
-        $container->bindSingleton(IdempotencyRegistry::class, new IdempotencyRegistry());
-        $container->bindSingleton(KeyResolver::class, new DefaultKeyResolver());
-        $container->bindSingleton(ArgumentKeyResolver::class, new DefaultArgumentKeyResolver());
-        $container->bindSingleton(IdempotencyConfig::class, new IdempotencyConfig([
-            'transports' => ['queue' => []],
-        ]));
-
-        $bootloader = new QueueIdempotencyBootloader();
-        foreach ($bootloader->defineBindings() as $alias => $resolver) {
-            $container->bind($alias, $resolver);
-        }
-        $bootloader->init($container);
-
-        return $container;
-    }
-
-    /**
-     * A no-attribute call the interceptor passes straight through to the handler.
-     */
-    private function passthroughCall(): array
-    {
-        $context = new CallContext(
-            \Spiral\Interceptors\Context\Target::fromReflectionMethod(
-                new \ReflectionMethod(QueuePlainFixture::class, 'plain'),
-                new QueuePlainFixture(),
-            ),
-        );
-
-        $handler = new class implements HandlerInterface {
-            public function handle(CallContextInterface $context): mixed
-            {
-                return 'handled';
-            }
-        };
-
-        return [$context, $handler];
-    }
-
     public function resolvesRealInterceptorInsideQueueScope(): void
     {
         $container = $this->container();
@@ -185,5 +141,49 @@ final class QueueIdempotencyBootloaderTest
             new Scope(name: 'console'),
             static fn(): mixed => $proxy->intercept($context, $handler),
         );
+    }
+
+    /**
+     * The interceptor dependencies an application container would provide.
+     */
+    private function container(): Container
+    {
+        $container = new Container();
+        $container->bindSingleton(IdempotencyRegistry::class, new IdempotencyRegistry());
+        $container->bindSingleton(KeyResolver::class, new DefaultKeyResolver());
+        $container->bindSingleton(ArgumentKeyResolver::class, new DefaultArgumentKeyResolver());
+        $container->bindSingleton(IdempotencyConfig::class, new IdempotencyConfig([
+            'transports' => ['queue' => []],
+        ]));
+
+        $bootloader = new QueueIdempotencyBootloader();
+        foreach ($bootloader->defineBindings() as $alias => $resolver) {
+            $container->bind($alias, $resolver);
+        }
+        $bootloader->init($container);
+
+        return $container;
+    }
+
+    /**
+     * A no-attribute call the interceptor passes straight through to the handler.
+     */
+    private function passthroughCall(): array
+    {
+        $context = new CallContext(
+            \Spiral\Interceptors\Context\Target::fromReflectionMethod(
+                new \ReflectionMethod(QueuePlainFixture::class, 'plain'),
+                new QueuePlainFixture(),
+            ),
+        );
+
+        $handler = new class implements HandlerInterface {
+            public function handle(CallContextInterface $context): mixed
+            {
+                return 'handled';
+            }
+        };
+
+        return [$context, $handler];
     }
 }

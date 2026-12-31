@@ -44,6 +44,13 @@ enum DatabaseDriver: string
         ]));
     }
 
+    private static function env(string $name, string $default): string
+    {
+        $value = \getenv($name);
+
+        return $value === false || $value === '' ? $default : $value;
+    }
+
     private function driverConfig(): DriverConfig
     {
         return match ($this) {
@@ -76,12 +83,5 @@ enum DatabaseDriver: string
                 options: ['logInterpolatedQueries' => true],
             ),
         };
-    }
-
-    private static function env(string $name, string $default): string
-    {
-        $value = \getenv($name);
-
-        return $value === false || $value === '' ? $default : $value;
     }
 }

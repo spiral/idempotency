@@ -10,6 +10,4 @@ namespace Spiral\Idempotency\Exception;
  *
  * @api
  */
-final class MissingKeyException extends IdempotencyException
-{
-}
+final class MissingKeyException extends IdempotencyException {}

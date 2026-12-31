@@ -50,7 +50,7 @@ final class RetryPolicyTest
 
     public function unrelatedRetryableMarkerStillRetryable(): void
     {
-        $e = new class ('x') extends \Exception implements Retryable {};
+        $e = new class('x') extends \Exception implements Retryable {};
 
         Assert::true((new RetryPolicy())->isRetryable($e));
     }

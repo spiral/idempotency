@@ -16,6 +16,4 @@ namespace Spiral\Idempotency\Lease;
  *
  * @api
  */
-interface AcquireResult
-{
-}
+interface AcquireResult {}

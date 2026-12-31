@@ -9,6 +9,4 @@ namespace Spiral\Idempotency\Exception;
  *
  * @api
  */
-class IdempotencyException extends \RuntimeException
-{
-}
+class IdempotencyException extends \RuntimeException {}

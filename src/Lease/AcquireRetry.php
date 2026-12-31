@@ -10,6 +10,4 @@ namespace Spiral\Idempotency\Lease;
  *
  * @api
  */
-final class AcquireRetry implements AcquireResult
-{
-}
+final class AcquireRetry implements AcquireResult {}

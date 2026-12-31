@@ -31,7 +31,6 @@ final class RedisAtMostOnceTest
     private const string PREFIX = 'idempotency-amo-test:';
 
     private static int $sequence = 0;
-
     private ?\Predis\Client $client = null;
 
     public function runsTheEffectOnceAndRefusesTheDuplicate(): void

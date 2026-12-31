@@ -11,6 +11,4 @@ namespace Spiral\Idempotency\Pipeline;
  *
  * @api
  */
-interface Retryable
-{
-}
+interface Retryable {}

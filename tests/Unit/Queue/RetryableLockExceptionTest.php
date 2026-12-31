@@ -15,11 +15,6 @@ use Testo\Test;
 #[Covers(RetryableLockException::class)]
 final class RetryableLockExceptionTest
 {
-    private function locked(int $retryAfter = 5): LockedException
-    {
-        return new LockedException(new Locked('k', $retryAfter, new \DateTimeImmutable()));
-    }
-
     public function isAlwaysRetryable(): void
     {
         $exception = new RetryableLockException(5, 10, $this->locked());
@@ -53,5 +48,10 @@ final class RetryableLockExceptionTest
 
         Assert::same($exception->getPrevious(), $locked);
         Assert::same($exception->getMessage(), $locked->getMessage());
+    }
+
+    private function locked(int $retryAfter = 5): LockedException
+    {
+        return new LockedException(new Locked('k', $retryAfter, new \DateTimeImmutable()));
     }
 }

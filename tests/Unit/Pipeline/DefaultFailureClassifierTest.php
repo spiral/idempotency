@@ -27,7 +27,7 @@ final class DefaultFailureClassifierTest
 
     public function retryableExceptionIsInfrastructure(): void
     {
-        $e = new class ('x') extends \Exception implements Retryable {};
+        $e = new class('x') extends \Exception implements Retryable {};
 
         Assert::same((new DefaultFailureClassifier())->classify($e), FailureKind::Infrastructure);
     }
@@ -133,7 +133,9 @@ final class QueueFailure extends \RuntimeException implements RetryableException
     }
 }
 
-/** The exotic overlap the {@see DefaultFailureClassifierTest::queueContractOutranksTheErrorRule()} case pins. */
+/**
+ * The exotic overlap the {@see DefaultFailureClassifierTest::queueContractOutranksTheErrorRule()} case pins.
+ */
 final class QueueError extends \Error implements RetryableExceptionInterface
 {
     public function __construct(private readonly bool $retryable)

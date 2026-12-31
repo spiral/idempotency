@@ -17,11 +17,6 @@ use Testo\Test;
 #[Covers(FiberRenewalMiddleware::class)]
 final class FiberRenewalMiddlewareTest
 {
-    private function context(): RecordingIdempotencyContext
-    {
-        return new RecordingIdempotencyContext();
-    }
-
     public function firesHeartbeatOnEachSuspend(): void
     {
         $ctx = $this->context();
@@ -162,5 +157,10 @@ final class FiberRenewalMiddlewareTest
         Assert::notNull($caught);
         Assert::same($caught->getMessage(), 'boom');
         Assert::true($outer->isTerminated());
+    }
+
+    private function context(): RecordingIdempotencyContext
+    {
+        return new RecordingIdempotencyContext();
     }
 }

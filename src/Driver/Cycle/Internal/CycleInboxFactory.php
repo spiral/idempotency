@@ -22,7 +22,7 @@ use Spiral\Idempotency\StorageServices;
  * The {@see Transaction} (and thus {@see ORMInterface}) is resolved LAZILY — the driver receives a
  * factory closure, not a ready transaction. Resolving the ORM eagerly here would couple registry
  * assembly to ORM schema compilation (which itself runs this package's
- * {@see \Spiral\Idempotency\Driver\Cycle\Internal\Schema\IdempotencyTablesGenerator}), creating a
+ * {@see Schema\IdempotencyTablesGenerator}), creating a
  * container dependency cycle when the domain interceptor pipeline is built.
  *
  * @internal Resolved from {@see CycleInboxConfig::factory()} via the container; not part of the public API.

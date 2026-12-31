@@ -16,7 +16,6 @@ final class RetryPolicy
     /**
      * @param int<0, max> $maximumAttempts 0 = unlimited (the real ceiling is the transport's)
      * @param int<0, max> $initialIntervalMs
-     * @param float $backoffCoefficient
      * @param int<0, max> $maximumIntervalMs
      * @param list<class-string<\Throwable>> $nonRetryableExceptions
      */
