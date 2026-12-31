@@ -24,11 +24,13 @@ final readonly class LeaseContext implements IdempotencyContext
         private \Closure $renew,
     ) {}
 
+    #[\Override]
     public function getKey(): string
     {
         return $this->key;
     }
 
+    #[\Override]
     public function renew(bool $force = false): void
     {
         ($this->renew)($force);

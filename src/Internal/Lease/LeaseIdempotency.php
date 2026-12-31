@@ -86,11 +86,13 @@ final readonly class LeaseIdempotency implements Idempotency, GuaranteeProvider
         $this->clock = $clock ?? new SystemClock();
     }
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return Guarantee::AtLeastOnce;
     }
 
+    #[\Override]
     public function execute(string $key, \Closure $operation, ?ExecuteOptions $options = null): mixed
     {
         $options ??= new ExecuteOptions();

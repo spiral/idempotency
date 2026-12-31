@@ -67,11 +67,13 @@ final readonly class CycleAtMostOnceDriver implements Idempotency, GuaranteeProv
         $this->serializer = $serializer ?? new PhpSerializer();
     }
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return Guarantee::AtMostOnce;
     }
 
+    #[\Override]
     public function execute(string $key, \Closure $operation, ?ExecuteOptions $options = null): mixed
     {
         // $options TTLs are intentionally ignored: the marker is terminal from the moment it commits

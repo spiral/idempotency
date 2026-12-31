@@ -33,6 +33,7 @@ final readonly class CycleInboxFactory implements StorageFactory
         private ContainerInterface $container,
     ) {}
 
+    #[\Override]
     public function create(StorageConfig $config, StorageServices $services): Idempotency
     {
         if (!$config instanceof CycleInboxConfig) {

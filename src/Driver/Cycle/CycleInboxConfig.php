@@ -51,6 +51,7 @@ final class CycleInboxConfig extends StorageConfig
         public readonly Guarantee $guarantee = Guarantee::ExactlyOnce,
     ) {}
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return $this->guarantee;
@@ -59,6 +60,7 @@ final class CycleInboxConfig extends StorageConfig
     /**
      * @return class-string<StorageFactory>
      */
+    #[\Override]
     public function factory(): string
     {
         return CycleInboxFactory::class;

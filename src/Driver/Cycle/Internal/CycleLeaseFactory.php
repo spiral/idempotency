@@ -29,6 +29,7 @@ final readonly class CycleLeaseFactory implements StorageFactory
         private DatabaseProviderInterface $databases,
     ) {}
 
+    #[\Override]
     public function create(StorageConfig $config, StorageServices $services): Idempotency
     {
         if (!$config instanceof CycleLeaseConfig) {

@@ -42,6 +42,7 @@ final readonly class RedisLeaseStorage implements LeaseStorage
         private string $keyPrefix = 'idempotency:',
     ) {}
 
+    #[\Override]
     public function acquire(string $key, string $token, int $lockTtl): bool
     {
         $script = <<<'LUA'
@@ -54,6 +55,7 @@ final readonly class RedisLeaseStorage implements LeaseStorage
         return $this->eval($script, $key, $token, (string) \max(1, $lockTtl));
     }
 
+    #[\Override]
     public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): bool
     {
         $blob = $this->asBlob($result);
@@ -78,6 +80,7 @@ final readonly class RedisLeaseStorage implements LeaseStorage
         );
     }
 
+    #[\Override]
     public function abort(string $key, string $token): bool
     {
         $script = <<<'LUA'
@@ -89,11 +92,13 @@ final readonly class RedisLeaseStorage implements LeaseStorage
         return $this->eval($script, $key, $token);
     }
 
+    #[\Override]
     public function error(string $key, string $token): bool
     {
         return $this->abort($key, $token);
     }
 
+    #[\Override]
     public function renew(string $key, string $token, int $lockTtl): bool
     {
         $script = <<<'LUA'
@@ -106,6 +111,7 @@ final readonly class RedisLeaseStorage implements LeaseStorage
         return $this->eval($script, $key, $token, (string) \max(1, $lockTtl));
     }
 
+    #[\Override]
     public function read(string $key): ?StoredEntry
     {
         /** @var array<string, string> $data */

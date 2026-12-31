@@ -45,6 +45,7 @@ final class DefaultFailureClassifier implements FailureClassifier
         $this->queueContract = \interface_exists(RetryableExceptionInterface::class);
     }
 
+    #[\Override]
     public function classify(\Throwable $e): FailureKind
     {
         foreach ($this->bugExceptions as $bug) {

@@ -23,11 +23,13 @@ use Spiral\Idempotency\Driver\Cycle\Schema\SchemaNaming;
  */
 final class CycleSchemaBootloader extends Bootloader
 {
+    #[\Override]
     public function defineDependencies(): array
     {
         return [SchemaBootloader::class];
     }
 
+    #[\Override]
     public function defineBindings(): array
     {
         return [

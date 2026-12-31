@@ -41,6 +41,7 @@ final readonly class GrpcKeyMiddleware implements ResolutionMiddleware
         private string $metadataKey = 'idempotency-key',
     ) {}
 
+    #[\Override]
     public function process(IdempotencyCall $call, callable $next): mixed
     {
         if ($call->key !== null) {

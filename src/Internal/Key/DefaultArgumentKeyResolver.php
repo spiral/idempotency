@@ -18,6 +18,7 @@ use Spiral\Idempotency\ArgumentKeyResolver;
  */
 final class DefaultArgumentKeyResolver implements ArgumentKeyResolver
 {
+    #[\Override]
     public function resolve(array $arguments, string $path): ?string
     {
         if ($path === '') {

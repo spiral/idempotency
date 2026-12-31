@@ -14,6 +14,7 @@ use Spiral\Idempotency\Lease\TokenFactory;
  */
 final class RandomTokenFactory implements TokenFactory
 {
+    #[\Override]
     public function create(): string
     {
         return \bin2hex(\random_bytes(16));

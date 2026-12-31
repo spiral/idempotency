@@ -31,6 +31,7 @@ final class DefaultLeaseManager implements LeaseManager
         private readonly TokenFactory $tokens = new RandomTokenFactory(),
     ) {}
 
+    #[\Override]
     public function acquire(string $key, int $lockTtl): AcquireResult
     {
         $token = $this->tokens->create();
@@ -57,6 +58,7 @@ final class DefaultLeaseManager implements LeaseManager
         return new Locked($key, $retryAfter, $entry->expireTime);
     }
 
+    #[\Override]
     public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): void
     {
         if (!$this->storage->complete($key, $token, $success, $result, $retentionTtl)) {
@@ -64,6 +66,7 @@ final class DefaultLeaseManager implements LeaseManager
         }
     }
 
+    #[\Override]
     public function abort(string $key, string $token): void
     {
         if (!$this->storage->abort($key, $token)) {
@@ -71,6 +74,7 @@ final class DefaultLeaseManager implements LeaseManager
         }
     }
 
+    #[\Override]
     public function error(string $key, string $token): void
     {
         if (!$this->storage->error($key, $token)) {
@@ -78,6 +82,7 @@ final class DefaultLeaseManager implements LeaseManager
         }
     }
 
+    #[\Override]
     public function renew(string $key, string $token, int $lockTtl): void
     {
         if (!$this->storage->renew($key, $token, $lockTtl)) {

@@ -60,8 +60,7 @@
         "spiral/roadrunner-bridge": "^4.0",
         "spiral/roadrunner-grpc": "^3.6",
         "testo/bridge-infection": "^0.1.9",
-        "testo/testo": "^0.10.63",
-        "vimeo/psalm": "^7"
+        "testo/testo": "^0.10.63"
     },
     "suggest": {
         "cycle/database": "Use the bundled Cycle driver (lease/inbox storage over a Cycle DBAL connection) — required by everything under Spiral\\Idempotency\\Driver\\Cycle.",
@@ -93,7 +92,6 @@
         "test:pgsql": "testo --suite=Acceptance --group=driver-pgsql",
         "test:mysql": "testo --suite=Acceptance --group=driver-mysql",
         "test:redis": "testo --suite=Acceptance --group=driver-redis",
-        "psalm": "psalm",
         "infect": [
             "@putenv XDEBUG_MODE=coverage",
             "infection --threads=max --min-msi=80 --min-covered-msi=80"
@@ -105,7 +103,10 @@
         "infect:ci-diff": [
             "@putenv XDEBUG_MODE=coverage",
             "infection --ansi --threads=max --logger-github --show-mutations=0 --min-msi=80 --min-covered-msi=80 --git-diff-lines --ignore-msi-with-no-mutations"
-        ]
+        ],
+        "psalm": "psalm -c vendor-bin/psalm/psalm.xml",
+        "psalm:baseline": "psalm -c vendor-bin/psalm/psalm.xml --set-baseline=vendor-bin/psalm/psalm-baseline.xml",
+        "psalm:ci": "psalm -c vendor-bin/psalm/psalm.xml --output-format=github --shepherd --show-info=false --stats --threads=4"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

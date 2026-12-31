@@ -29,11 +29,13 @@ use Spiral\Idempotency\Events\IdempotentListenerFactory;
  */
 final class EventsIdempotencyBootloader extends Bootloader
 {
+    #[\Override]
     public function defineDependencies(): array
     {
         return [IdempotencyBootloader::class, EventsBootloader::class];
     }
 
+    #[\Override]
     public function defineSingletons(): array
     {
         return [

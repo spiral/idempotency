@@ -41,6 +41,7 @@ final class CycleLeaseConfig extends StorageConfig
         public readonly float $heartbeatThreshold = 0.5,
     ) {}
 
+    #[\Override]
     public function guarantee(): Guarantee
     {
         return $this->guarantee;
@@ -49,6 +50,7 @@ final class CycleLeaseConfig extends StorageConfig
     /**
      * @return class-string<StorageFactory>
      */
+    #[\Override]
     public function factory(): string
     {
         return CycleLeaseFactory::class;

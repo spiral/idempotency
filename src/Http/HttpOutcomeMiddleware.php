@@ -95,6 +95,7 @@ final readonly class HttpOutcomeMiddleware implements ResolutionMiddleware
         $this->classifier = $classifier ?? new DefaultFailureClassifier();
     }
 
+    #[\Override]
     public function process(IdempotencyCall $call, callable $next): mixed
     {
         $executed = false;

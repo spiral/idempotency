@@ -32,16 +32,19 @@ final readonly class InboxContext implements CycleContext
         private EntityManagerInterface $entityManager,
     ) {}
 
+    #[\Override]
     public function getKey(): string
     {
         return $this->key;
     }
 
+    #[\Override]
     public function database(): DatabaseInterface
     {
         return $this->database;
     }
 
+    #[\Override]
     public function entityManager(): EntityManagerInterface
     {
         return $this->entityManager;
