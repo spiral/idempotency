@@ -1,12 +1,34 @@
 {
     "name": "spiral/idempotency",
-    "description": "Idempotency guarantees (AtLeastOnce lease / ExactlyOnce inbox) for Spiral Framework operations.",
     "type": "library",
+    "description": "Idempotency guarantees (AtLeastOnce lease / ExactlyOnce inbox) for Spiral Framework operations.",
+    "keywords": [
+        "spiral",
+        "spiral-framework",
+        "idempotency",
+        "idempotency-key",
+        "exactly-once",
+        "at-least-once",
+        "deduplication",
+        "retry"
+    ],
+    "homepage": "https://spiral.dev",
     "license": "BSD-3-Clause",
     "authors": [
         {
             "name": "Aleksei Gagarin",
             "homepage": "https://github.com/roxblnfk"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/spiral/idempotency/issues",
+        "source": "https://github.com/spiral/idempotency",
+        "chat": "https://discord.gg/spiralphp"
+    },
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/spiral"
         }
     ],
     "require": {
