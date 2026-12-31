@@ -26,10 +26,8 @@ use Spiral\Idempotency\KeyResolver;
 use Spiral\Idempotency\Pipeline\Pipeline;
 use Spiral\Idempotency\Tests\Support\MutableClock;
 use Spiral\Idempotency\Tests\Unit\Stub\StubIdempotencyContext;
-use Spiral\Interceptors\HandlerInterface;
 use Spiral\Interceptors\Handler\AutowireHandler;
-use Spiral\RoadRunnerBridge\GRPC\Internal\Dispatcher;
-use Spiral\RoadRunnerBridge\GRPC\Internal\Invoker;
+use Spiral\Interceptors\HandlerInterface;
 use Spiral\RoadRunner\GRPC\Context;
 use Spiral\RoadRunner\GRPC\ContextInterface;
 use Spiral\RoadRunner\GRPC\Exception\GRPCException;
@@ -37,6 +35,8 @@ use Spiral\RoadRunner\GRPC\Method;
 use Spiral\RoadRunner\GRPC\ResponseHeaders;
 use Spiral\RoadRunner\GRPC\ServiceInterface;
 use Spiral\RoadRunner\GRPC\StatusCode;
+use Spiral\RoadRunnerBridge\GRPC\Internal\Dispatcher;
+use Spiral\RoadRunnerBridge\GRPC\Internal\Invoker;
 use Testo\Assert;
 use Testo\Codecov\Covers;
 use Testo\Test;
@@ -107,71 +107,6 @@ final class OutcomeUnknownDriverStub implements Idempotency
 #[Covers(GrpcOutcomeMiddleware::class)]
 final class BridgeIntegrationTest
 {
-    /**
-     * Assemble the interceptor pipeline the way `GRPCBootloader::initInvoker()` does: the configured
-     * interceptors resolved from the container, wrapped around an {@see AutowireHandler}, handed to the
-     * bridge's {@see Invoker}.
-     */
-    private function invoker(Container $container, Idempotency $driver, Guarantee $guarantee): Invoker
-    {
-        $container->bindSingleton(KeyResolver::class, new DefaultKeyResolver());
-
-        $registry = new IdempotencyRegistry();
-        $registry->register('grpc', $driver, $guarantee);
-
-        $config = new IdempotencyConfig([
-            'transports' => ['grpc' => [GrpcOutcomeMiddleware::class, GrpcKeyMiddleware::class]],
-        ]);
-
-        $interceptor = new PipelineIdempotencyInterceptor(
-            $registry,
-            new DefaultKeyResolver(),
-            new DefaultArgumentKeyResolver(),
-            $container,
-            $config,
-            transport: 'grpc',
-        );
-
-        $handler = (new CompatiblePipelineBuilder())
-            ->withInterceptors($interceptor)
-            ->build(new AutowireHandler($container));
-        \assert($handler instanceof HandlerInterface);
-
-        return new Invoker($handler, $container);
-    }
-
-    private function lease(): LeaseIdempotency
-    {
-        $clock = new MutableClock();
-
-        return new LeaseIdempotency(
-            new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock),
-            new Pipeline(),
-            lockTtl: 30,
-            retentionTtl: 3600,
-        );
-    }
-
-    /**
-     * The gRPC context as the RoadRunner server builds it per call: client metadata plus a fresh
-     * response-header bag under its own class name.
-     */
-    private function context(ResponseHeaders $headers, string $key = 'pay-1'): ContextInterface
-    {
-        return new Context([
-            'idempotency-key' => [$key],
-            ResponseHeaders::class => $headers,
-        ]);
-    }
-
-    private function decode(string $payload): StringValue
-    {
-        $message = new StringValue();
-        $message->mergeFromString($payload);
-
-        return $message;
-    }
-
     public function deduplicatesThroughTheRealBridgeInvoker(): void
     {
         $service = new PingService();
@@ -257,5 +192,70 @@ final class BridgeIntegrationTest
         }
 
         Assert::same($scope, 'grpc');
+    }
+
+    /**
+     * Assemble the interceptor pipeline the way `GRPCBootloader::initInvoker()` does: the configured
+     * interceptors resolved from the container, wrapped around an {@see AutowireHandler}, handed to the
+     * bridge's {@see Invoker}.
+     */
+    private function invoker(Container $container, Idempotency $driver, Guarantee $guarantee): Invoker
+    {
+        $container->bindSingleton(KeyResolver::class, new DefaultKeyResolver());
+
+        $registry = new IdempotencyRegistry();
+        $registry->register('grpc', $driver, $guarantee);
+
+        $config = new IdempotencyConfig([
+            'transports' => ['grpc' => [GrpcOutcomeMiddleware::class, GrpcKeyMiddleware::class]],
+        ]);
+
+        $interceptor = new PipelineIdempotencyInterceptor(
+            $registry,
+            new DefaultKeyResolver(),
+            new DefaultArgumentKeyResolver(),
+            $container,
+            $config,
+            transport: 'grpc',
+        );
+
+        $handler = (new CompatiblePipelineBuilder())
+            ->withInterceptors($interceptor)
+            ->build(new AutowireHandler($container));
+        \assert($handler instanceof HandlerInterface);
+
+        return new Invoker($handler, $container);
+    }
+
+    private function lease(): LeaseIdempotency
+    {
+        $clock = new MutableClock();
+
+        return new LeaseIdempotency(
+            new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock),
+            new Pipeline(),
+            lockTtl: 30,
+            retentionTtl: 3600,
+        );
+    }
+
+    /**
+     * The gRPC context as the RoadRunner server builds it per call: client metadata plus a fresh
+     * response-header bag under its own class name.
+     */
+    private function context(ResponseHeaders $headers, string $key = 'pay-1'): ContextInterface
+    {
+        return new Context([
+            'idempotency-key' => [$key],
+            ResponseHeaders::class => $headers,
+        ]);
+    }
+
+    private function decode(string $payload): StringValue
+    {
+        $message = new StringValue();
+        $message->mergeFromString($payload);
+
+        return $message;
     }
 }

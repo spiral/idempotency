@@ -107,70 +107,6 @@ final class DomainFailureMapperStub implements DomainFailureMapper
 #[Covers(GrpcOutcomeMiddleware::class)]
 final class GrpcOutcomeMiddlewareTest
 {
-    private function context(): IdempotencyContext
-    {
-        return new StubIdempotencyContext();
-    }
-
-    private function call(\Closure $operation): IdempotencyCall
-    {
-        return new IdempotencyCall(
-            context: new \stdClass(),
-            operation: $operation,
-            options: new ExecuteOptions(),
-        );
-    }
-
-    /**
-     * A call whose context is built exactly as `spiral/roadrunner-bridge`'s `GRPC\Internal\Invoker` builds
-     * it: `new CallContext(Target::fromPair($service, $method->name), [$grpcContext, $message])`.
-     */
-    private function serviceCall(\Closure $operation, ?ContextInterface $grpc = null): IdempotencyCall
-    {
-        return new IdempotencyCall(
-            context: new CallContext(
-                Target::fromPair(new FakePingService(), 'Ping'),
-                [$grpc ?? new \stdClass(), new FakeGrpcMessage('in')],
-            ),
-            operation: $operation,
-            options: new ExecuteOptions(),
-        );
-    }
-
-    /**
-     * The gRPC context as the RoadRunner server builds it: metadata plus the mutable response-header bag
-     * under its own class name (`Server::serve()` packs that bag into the reply, error branch included).
-     */
-    private function grpcContext(ResponseHeaders $headers): ContextInterface
-    {
-        return new Context([ResponseHeaders::class => $headers]);
-    }
-
-    /**
-     * A REAL lease driver (in-memory storage): the snapshot round-trips through the serializer and the
-     * cache/replay + Uncacheable semantics are exercised, not just this middleware's own encoding.
-     */
-    private function driver(): LeaseIdempotency
-    {
-        $clock = new MutableClock();
-
-        return new LeaseIdempotency(
-            new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock),
-            new Pipeline(),
-            lockTtl: 30,
-            retentionTtl: 3600,
-        );
-    }
-
-    /**
-     * @return \Closure(IdempotencyCall): mixed the driver handler the middleware wraps, as the interceptor
-     *         terminal does
-     */
-    private function through(LeaseIdempotency $driver): \Closure
-    {
-        return static fn(IdempotencyCall $c): mixed => $driver->execute('k', $c->operation, $c->options);
-    }
-
     public function snapshotsAndRebuildsMessageOnFreshCall(): void
     {
         $middleware = new GrpcOutcomeMiddleware();
@@ -672,5 +608,69 @@ final class GrpcOutcomeMiddlewareTest
         // \Error is Infrastructure: never mapped, never cached — the key is released and the call re-runs.
         Assert::same($mapper->calls, 0);
         Assert::same($calls, 2);
+    }
+
+    private function context(): IdempotencyContext
+    {
+        return new StubIdempotencyContext();
+    }
+
+    private function call(\Closure $operation): IdempotencyCall
+    {
+        return new IdempotencyCall(
+            context: new \stdClass(),
+            operation: $operation,
+            options: new ExecuteOptions(),
+        );
+    }
+
+    /**
+     * A call whose context is built exactly as `spiral/roadrunner-bridge`'s `GRPC\Internal\Invoker` builds
+     * it: `new CallContext(Target::fromPair($service, $method->name), [$grpcContext, $message])`.
+     */
+    private function serviceCall(\Closure $operation, ?ContextInterface $grpc = null): IdempotencyCall
+    {
+        return new IdempotencyCall(
+            context: new CallContext(
+                Target::fromPair(new FakePingService(), 'Ping'),
+                [$grpc ?? new \stdClass(), new FakeGrpcMessage('in')],
+            ),
+            operation: $operation,
+            options: new ExecuteOptions(),
+        );
+    }
+
+    /**
+     * The gRPC context as the RoadRunner server builds it: metadata plus the mutable response-header bag
+     * under its own class name (`Server::serve()` packs that bag into the reply, error branch included).
+     */
+    private function grpcContext(ResponseHeaders $headers): ContextInterface
+    {
+        return new Context([ResponseHeaders::class => $headers]);
+    }
+
+    /**
+     * A REAL lease driver (in-memory storage): the snapshot round-trips through the serializer and the
+     * cache/replay + Uncacheable semantics are exercised, not just this middleware's own encoding.
+     */
+    private function driver(): LeaseIdempotency
+    {
+        $clock = new MutableClock();
+
+        return new LeaseIdempotency(
+            new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock),
+            new Pipeline(),
+            lockTtl: 30,
+            retentionTtl: 3600,
+        );
+    }
+
+    /**
+     * @return \Closure(IdempotencyCall): mixed the driver handler the middleware wraps, as the interceptor
+     *         terminal does
+     */
+    private function through(LeaseIdempotency $driver): \Closure
+    {
+        return static fn(IdempotencyCall $c): mixed => $driver->execute('k', $c->operation, $c->options);
     }
 }

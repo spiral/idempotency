@@ -25,8 +25,8 @@ use Spiral\Idempotency\IdempotencyRegistry;
 use Spiral\Idempotency\Interceptor\PipelineIdempotencyInterceptor;
 use Spiral\Idempotency\Internal\Key\DefaultArgumentKeyResolver;
 use Spiral\Idempotency\Internal\Key\DefaultKeyResolver;
-use Spiral\Idempotency\Internal\Lease\LeaseIdempotency;
 use Spiral\Idempotency\Internal\Lease\DefaultLeaseManager;
+use Spiral\Idempotency\Internal\Lease\LeaseIdempotency;
 use Spiral\Idempotency\Internal\Lease\Storage\InMemoryLeaseStorage;
 use Spiral\Idempotency\KeyResolver;
 use Spiral\Idempotency\Pipeline\Pipeline;
@@ -156,14 +156,14 @@ final class DeclinedFailureStub extends \DomainException implements ReplayableFa
         parent::__construct('declined');
     }
 
-    public function toReplayPayload(): array
-    {
-        return ['declineCode' => $this->declineCode];
-    }
-
     public static function fromReplayPayload(array $payload): static
     {
         return new self((int) $payload['declineCode']);
+    }
+
+    public function toReplayPayload(): array
+    {
+        return ['declineCode' => $this->declineCode];
     }
 }
 
@@ -241,86 +241,6 @@ final class PipelineIdempotencyInterceptorTest
     public function __construct()
     {
         $this->psr17 = new Psr17Factory();
-    }
-
-    /**
-     * @param list<class-string>|null $stack resolution-middleware order (defaults to the canonical
-     *        [outcome, key] — outcome outermost)
-     * @param DomainFailureRenderer|null $failures bound into the outcome middleware; null keeps
-     *        the throw-through behaviour for domain failures
-     */
-    private function interceptor(
-        ?array $stack = null,
-        ?DefaultLeaseManager $manager = null,
-        ?DomainFailureRenderer $failures = null,
-    ): PipelineIdempotencyInterceptor {
-        $clock = new MutableClock();
-        $manager ??= new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock);
-        $registry = new IdempotencyRegistry();
-        $registry->register(
-            'http',
-            new LeaseIdempotency($manager, new Pipeline(), lockTtl: 30, retentionTtl: 3600),
-            Guarantee::AtLeastOnce,
-        );
-
-        // Container resolves the HTTP resolution middleware named in the config stack.
-        $container = new class($this->psr17, $failures) implements ContainerInterface {
-            public function __construct(
-                private readonly Psr17Factory $psr17,
-                private readonly ?DomainFailureRenderer $failures,
-            ) {}
-
-            public function get(string $id): object
-            {
-                return match ($id) {
-                    HttpKeyMiddleware::class => new HttpKeyMiddleware(new DefaultKeyResolver()),
-                    HttpOutcomeMiddleware::class => new HttpOutcomeMiddleware(
-                        $this->psr17,
-                        $this->psr17,
-                        failures: $this->failures,
-                    ),
-                    default => throw new \LogicException("Unexpected service {$id}"),
-                };
-            }
-
-            public function has(string $id): bool
-            {
-                return \in_array($id, [HttpKeyMiddleware::class, HttpOutcomeMiddleware::class], true);
-            }
-        };
-
-        $config = new IdempotencyConfig([
-            'default' => 'http',
-            'storages' => [],
-            'transports' => ['http' => $stack ?? [HttpOutcomeMiddleware::class, HttpKeyMiddleware::class]],
-        ]);
-
-        return new PipelineIdempotencyInterceptor(
-            $registry,
-            new DefaultKeyResolver(),
-            new DefaultArgumentKeyResolver(),
-            $container,
-            $config,
-            'http',
-        );
-    }
-
-    /**
-     * @param non-empty-string $method
-     * @param array<array-key, mixed> $arguments
-     */
-    private function context(string $method, array $arguments = [], ?ServerRequestInterface $request = null): CallContext
-    {
-        $target = Target::fromReflectionMethod(
-            new \ReflectionMethod(AnnotatedFixture::class, $method),
-            new AnnotatedFixture(),
-        );
-
-        return new CallContext(
-            $target,
-            $arguments,
-            $request === null ? [] : [ServerRequestInterface::class => $request],
-        );
     }
 
     public function cachesResponseAndReplaysWithoutRerunning(): void
@@ -855,5 +775,85 @@ final class PipelineIdempotencyInterceptorTest
         Assert::same($second->getStatusCode(), 503);
         Assert::same($handler->calls, 2);
         Assert::same($renderer->calls, 2);
+    }
+
+    /**
+     * @param list<class-string>|null $stack resolution-middleware order (defaults to the canonical
+     *        [outcome, key] — outcome outermost)
+     * @param DomainFailureRenderer|null $failures bound into the outcome middleware; null keeps
+     *        the throw-through behaviour for domain failures
+     */
+    private function interceptor(
+        ?array $stack = null,
+        ?DefaultLeaseManager $manager = null,
+        ?DomainFailureRenderer $failures = null,
+    ): PipelineIdempotencyInterceptor {
+        $clock = new MutableClock();
+        $manager ??= new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock);
+        $registry = new IdempotencyRegistry();
+        $registry->register(
+            'http',
+            new LeaseIdempotency($manager, new Pipeline(), lockTtl: 30, retentionTtl: 3600),
+            Guarantee::AtLeastOnce,
+        );
+
+        // Container resolves the HTTP resolution middleware named in the config stack.
+        $container = new class($this->psr17, $failures) implements ContainerInterface {
+            public function __construct(
+                private readonly Psr17Factory $psr17,
+                private readonly ?DomainFailureRenderer $failures,
+            ) {}
+
+            public function get(string $id): object
+            {
+                return match ($id) {
+                    HttpKeyMiddleware::class => new HttpKeyMiddleware(new DefaultKeyResolver()),
+                    HttpOutcomeMiddleware::class => new HttpOutcomeMiddleware(
+                        $this->psr17,
+                        $this->psr17,
+                        failures: $this->failures,
+                    ),
+                    default => throw new \LogicException("Unexpected service {$id}"),
+                };
+            }
+
+            public function has(string $id): bool
+            {
+                return \in_array($id, [HttpKeyMiddleware::class, HttpOutcomeMiddleware::class], true);
+            }
+        };
+
+        $config = new IdempotencyConfig([
+            'default' => 'http',
+            'storages' => [],
+            'transports' => ['http' => $stack ?? [HttpOutcomeMiddleware::class, HttpKeyMiddleware::class]],
+        ]);
+
+        return new PipelineIdempotencyInterceptor(
+            $registry,
+            new DefaultKeyResolver(),
+            new DefaultArgumentKeyResolver(),
+            $container,
+            $config,
+            'http',
+        );
+    }
+
+    /**
+     * @param non-empty-string $method
+     * @param array<array-key, mixed> $arguments
+     */
+    private function context(string $method, array $arguments = [], ?ServerRequestInterface $request = null): CallContext
+    {
+        $target = Target::fromReflectionMethod(
+            new \ReflectionMethod(AnnotatedFixture::class, $method),
+            new AnnotatedFixture(),
+        );
+
+        return new CallContext(
+            $target,
+            $arguments,
+            $request === null ? [] : [ServerRequestInterface::class => $request],
+        );
     }
 }

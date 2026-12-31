@@ -22,7 +22,7 @@ use Spiral\Idempotency\StorageServices;
  * autocommit — so only the DBAL {@see DatabaseProviderInterface} is required, resolved LAZILY (a closure
  * handed to the driver, not a ready database) to avoid coupling registry assembly to ORM schema
  * compilation, which itself runs this package's
- * {@see \Spiral\Idempotency\Driver\Cycle\Internal\Schema\IdempotencyTablesGenerator}.
+ * {@see Schema\IdempotencyTablesGenerator}.
  *
  * @internal Resolved from {@see CycleAtMostOnceConfig::factory()} via the container; not part of the public API.
  */

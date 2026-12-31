@@ -13,8 +13,6 @@ use Spiral\Idempotency\ArgumentKeyResolver;
 use Spiral\Idempotency\Config\IdempotencyConfig;
 use Spiral\Idempotency\Exception\MisconfigurationException;
 use Spiral\Idempotency\IdempotencyRegistry;
-use Spiral\Idempotency\StorageFactory;
-use Spiral\Idempotency\StorageServices;
 use Spiral\Idempotency\Internal\Key\DefaultArgumentKeyResolver;
 use Spiral\Idempotency\Internal\Key\DefaultKeyResolver;
 use Spiral\Idempotency\Internal\Lease\RandomTokenFactory;
@@ -23,6 +21,8 @@ use Spiral\Idempotency\Internal\SystemClock;
 use Spiral\Idempotency\KeyResolver;
 use Spiral\Idempotency\Lease\TokenFactory;
 use Spiral\Idempotency\Pipeline\FailureClassifier;
+use Spiral\Idempotency\StorageFactory;
+use Spiral\Idempotency\StorageServices;
 use Spiral\Serializer\Serializer\PhpSerializer;
 use Spiral\Serializer\SerializerInterface;
 

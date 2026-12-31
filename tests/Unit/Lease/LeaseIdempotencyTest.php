@@ -14,15 +14,15 @@ use Spiral\Idempotency\Exception\OutcomeUnknownException;
 use Spiral\Idempotency\ExecuteOptions;
 use Spiral\Idempotency\FailurePolicy;
 use Spiral\Idempotency\IdempotencyContext;
-use Spiral\Idempotency\Internal\Lease\LeaseIdempotency;
 use Spiral\Idempotency\Internal\Lease\DefaultLeaseManager;
+use Spiral\Idempotency\Internal\Lease\LeaseIdempotency;
 use Spiral\Idempotency\Internal\Lease\Storage\InMemoryLeaseStorage;
 use Spiral\Idempotency\Internal\Pipeline\DefaultFailureClassifier;
-use Spiral\Idempotency\Lease\AcquireResult;
 use Spiral\Idempotency\Lease\Acquired;
+use Spiral\Idempotency\Lease\AcquireResult;
 use Spiral\Idempotency\Lease\LeaseManager;
-use Spiral\Idempotency\Lease\Locked;
 use Spiral\Idempotency\Lease\LeaseStorage;
+use Spiral\Idempotency\Lease\Locked;
 use Spiral\Idempotency\Lease\StoredEntry;
 use Spiral\Idempotency\Pipeline\Middleware\ClassifierMiddleware;
 use Spiral\Idempotency\Pipeline\Pipeline;
@@ -47,14 +47,14 @@ final class PaymentDeclinedStub extends \DomainException implements ReplayableFa
         parent::__construct($reason);
     }
 
-    public function toReplayPayload(): array
-    {
-        return ['declineCode' => $this->declineCode, 'reason' => $this->reason];
-    }
-
     public static function fromReplayPayload(array $payload): static
     {
         return new self((int) $payload['declineCode'], (string) $payload['reason']);
+    }
+
+    public function toReplayPayload(): array
+    {
+        return ['declineCode' => $this->declineCode, 'reason' => $this->reason];
     }
 }
 
@@ -62,16 +62,6 @@ final class PaymentDeclinedStub extends \DomainException implements ReplayableFa
 #[Covers(LeaseIdempotency::class)]
 final class LeaseIdempotencyTest
 {
-    private function driver(?MutableClock $clock = null, ?DefaultFailureClassifier $classifier = null): LeaseIdempotency
-    {
-        $clock ??= new MutableClock();
-        $classifier ??= new DefaultFailureClassifier();
-        $manager = new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock);
-        $execution = new Pipeline(new ClassifierMiddleware($classifier));
-
-        return new LeaseIdempotency($manager, $execution, lockTtl: 30, retentionTtl: 3600, classifier: $classifier);
-    }
-
     public function executesAndReturnsResult(): void
     {
         $result = $this->driver()->execute('k', static fn(IdempotencyContext $c): string => 'done:' . $c->getKey());
@@ -320,29 +310,6 @@ final class LeaseIdempotencyTest
         );
     }
 
-    /**
-     * Under the Cache policy a nested call's transient signal must leave the outer key free: the retry re-runs.
-     */
-    private function assertNestedSignalFreesTheOuterKey(\Throwable $nested): void
-    {
-        $driver = $this->driver();
-        $options = new ExecuteOptions(failurePolicy: FailurePolicy::Cache);
-        $calls = 0;
-        $op = static function () use (&$calls, $nested): string {
-            return ++$calls === 1 ? throw $nested : 'done';
-        };
-
-        try {
-            $driver->execute('outer', $op, $options);
-            Assert::fail('the nested signal must propagate on the first run');
-        } catch (\Throwable $e) {
-            Assert::same($e, $nested);
-        }
-
-        Assert::same($driver->execute('outer', $op, $options), 'done');
-        Assert::same($calls, 2);
-    }
-
     public function bugFailureFreesTheKey(): void
     {
         $classifier = new DefaultFailureClassifier(bugExceptions: [\LogicException::class]);
@@ -480,34 +447,6 @@ final class LeaseIdempotencyTest
         Assert::same($manager->retentionTtl, 3600);
     }
 
-    /**
-     * A lease manager that records the lock/retention TTLs it was asked to use, always granting the lease.
-     */
-    private function capturingManager(): LeaseManager
-    {
-        return new class implements LeaseManager {
-            public ?int $lockTtl = null;
-            public ?int $retentionTtl = null;
-
-            public function acquire(string $key, int $lockTtl): AcquireResult
-            {
-                $this->lockTtl = $lockTtl;
-                return new Acquired($key, 'token');
-            }
-
-            public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): void
-            {
-                $this->retentionTtl = $retentionTtl;
-            }
-
-            public function abort(string $key, string $token): void {}
-
-            public function error(string $key, string $token): void {}
-
-            public function renew(string $key, string $token, int $lockTtl): void {}
-        };
-    }
-
     // ----------------------------------------------------------------- lease lost at the terminal transition
 
     public function lostLeaseOnSuccessStillReturnsValue(): void
@@ -560,51 +499,6 @@ final class LeaseIdempotencyTest
         Assert::same(\count($logger->records), 1);
         Assert::same($logger->records[0]['level'], LogLevel::WARNING);
         Assert::same($logger->records[0]['context']['key'], 'lost-key');
-    }
-
-    /**
-     * A driver whose storage grants acquire() but CAS-rejects every terminal transition — i.e. the lease
-     * was taken over while the operation ran. {@see DefaultLeaseManager} turns that into a {@see LeaseLostException}.
-     */
-    private function lostLeaseDriver(?\Psr\Log\LoggerInterface $logger = null): LeaseIdempotency
-    {
-        $clock = new MutableClock();
-        $classifier = new DefaultFailureClassifier();
-        $storage = new class implements LeaseStorage {
-            public function acquire(string $key, string $token, int $lockTtl): bool
-            {
-                return true;
-            }
-
-            public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): bool
-            {
-                return false;
-            }
-
-            public function abort(string $key, string $token): bool
-            {
-                return false;
-            }
-
-            public function error(string $key, string $token): bool
-            {
-                return false;
-            }
-
-            public function renew(string $key, string $token, int $lockTtl): bool
-            {
-                return false;
-            }
-
-            public function read(string $key): ?StoredEntry
-            {
-                return null;
-            }
-        };
-        $manager = new DefaultLeaseManager($storage, $clock);
-        $execution = new Pipeline(new ClassifierMiddleware($classifier));
-
-        return new LeaseIdempotency($manager, $execution, lockTtl: 30, retentionTtl: 3600, classifier: $classifier, logger: $logger);
     }
 
     public function lockedKeyThrowsLockedException(): never
@@ -671,6 +565,112 @@ final class LeaseIdempotencyTest
         Assert::same($result, 'value');
         Assert::same($calls, 1);
         Assert::same($storage->acquireCalls, 2);
+    }
+
+    private function driver(?MutableClock $clock = null, ?DefaultFailureClassifier $classifier = null): LeaseIdempotency
+    {
+        $clock ??= new MutableClock();
+        $classifier ??= new DefaultFailureClassifier();
+        $manager = new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock);
+        $execution = new Pipeline(new ClassifierMiddleware($classifier));
+
+        return new LeaseIdempotency($manager, $execution, lockTtl: 30, retentionTtl: 3600, classifier: $classifier);
+    }
+
+    /**
+     * Under the Cache policy a nested call's transient signal must leave the outer key free: the retry re-runs.
+     */
+    private function assertNestedSignalFreesTheOuterKey(\Throwable $nested): void
+    {
+        $driver = $this->driver();
+        $options = new ExecuteOptions(failurePolicy: FailurePolicy::Cache);
+        $calls = 0;
+        $op = static function () use (&$calls, $nested): string {
+            return ++$calls === 1 ? throw $nested : 'done';
+        };
+
+        try {
+            $driver->execute('outer', $op, $options);
+            Assert::fail('the nested signal must propagate on the first run');
+        } catch (\Throwable $e) {
+            Assert::same($e, $nested);
+        }
+
+        Assert::same($driver->execute('outer', $op, $options), 'done');
+        Assert::same($calls, 2);
+    }
+
+    /**
+     * A lease manager that records the lock/retention TTLs it was asked to use, always granting the lease.
+     */
+    private function capturingManager(): LeaseManager
+    {
+        return new class implements LeaseManager {
+            public ?int $lockTtl = null;
+            public ?int $retentionTtl = null;
+
+            public function acquire(string $key, int $lockTtl): AcquireResult
+            {
+                $this->lockTtl = $lockTtl;
+                return new Acquired($key, 'token');
+            }
+
+            public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): void
+            {
+                $this->retentionTtl = $retentionTtl;
+            }
+
+            public function abort(string $key, string $token): void {}
+
+            public function error(string $key, string $token): void {}
+
+            public function renew(string $key, string $token, int $lockTtl): void {}
+        };
+    }
+
+    /**
+     * A driver whose storage grants acquire() but CAS-rejects every terminal transition — i.e. the lease
+     * was taken over while the operation ran. {@see DefaultLeaseManager} turns that into a {@see LeaseLostException}.
+     */
+    private function lostLeaseDriver(?\Psr\Log\LoggerInterface $logger = null): LeaseIdempotency
+    {
+        $clock = new MutableClock();
+        $classifier = new DefaultFailureClassifier();
+        $storage = new class implements LeaseStorage {
+            public function acquire(string $key, string $token, int $lockTtl): bool
+            {
+                return true;
+            }
+
+            public function complete(string $key, string $token, bool $success, mixed $result, int $retentionTtl): bool
+            {
+                return false;
+            }
+
+            public function abort(string $key, string $token): bool
+            {
+                return false;
+            }
+
+            public function error(string $key, string $token): bool
+            {
+                return false;
+            }
+
+            public function renew(string $key, string $token, int $lockTtl): bool
+            {
+                return false;
+            }
+
+            public function read(string $key): ?StoredEntry
+            {
+                return null;
+            }
+        };
+        $manager = new DefaultLeaseManager($storage, $clock);
+        $execution = new Pipeline(new ClassifierMiddleware($classifier));
+
+        return new LeaseIdempotency($manager, $execution, lockTtl: 30, retentionTtl: 3600, classifier: $classifier, logger: $logger);
     }
 
     /**

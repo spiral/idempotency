@@ -22,15 +22,6 @@ use Testo\Test;
 #[Covers(QueueRetryMiddleware::class)]
 final class QueueRetryMiddlewareTest
 {
-    private function call(): IdempotencyCall
-    {
-        return new IdempotencyCall(
-            context: new \stdClass(),
-            operation: static fn(): mixed => null,
-            options: new ExecuteOptions(),
-        );
-    }
-
     public function passesThroughReturnValue(): void
     {
         $middleware = new QueueRetryMiddleware();
@@ -155,5 +146,14 @@ final class QueueRetryMiddlewareTest
         $middleware->process($this->call(), static function (IdempotencyCall $call): mixed {
             throw new MissingKeyException('no key');
         });
+    }
+
+    private function call(): IdempotencyCall
+    {
+        return new IdempotencyCall(
+            context: new \stdClass(),
+            operation: static fn(): mixed => null,
+            options: new ExecuteOptions(),
+        );
     }
 }

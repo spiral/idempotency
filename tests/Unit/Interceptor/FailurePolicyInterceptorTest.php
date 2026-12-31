@@ -49,6 +49,33 @@ final class FailurePolicyInterceptorTest
 {
     private RecordingIdempotency $storage;
 
+    public function attributePolicyReachesExecuteOptions(): void
+    {
+        $interceptor = $this->interceptor(FailurePolicy::Cache);
+
+        $interceptor->intercept($this->context('releases'), new RecordingHandler());
+
+        Assert::same($this->storage->calls[0]->options?->failurePolicy, FailurePolicy::Release);
+    }
+
+    public function attributePolicyWinsOverTheTransportDefault(): void
+    {
+        $interceptor = $this->interceptor(FailurePolicy::Release);
+
+        $interceptor->intercept($this->context('caches'), new RecordingHandler());
+
+        Assert::same($this->storage->calls[0]->options?->failurePolicy, FailurePolicy::Cache);
+    }
+
+    public function transportDefaultAppliesWhenTheAttributeIsSilent(): void
+    {
+        $interceptor = $this->interceptor(FailurePolicy::Release);
+
+        $interceptor->intercept($this->context('transportDefault'), new RecordingHandler());
+
+        Assert::same($this->storage->calls[0]->options?->failurePolicy, FailurePolicy::Release);
+    }
+
     /**
      * An interceptor over an empty resolution stack: the attribute's arg-path supplies the key, so the
      * double sees exactly the options the interceptor composed.
@@ -91,32 +118,5 @@ final class FailurePolicyInterceptorTest
             ),
             ['id' => 'job-1'],
         );
-    }
-
-    public function attributePolicyReachesExecuteOptions(): void
-    {
-        $interceptor = $this->interceptor(FailurePolicy::Cache);
-
-        $interceptor->intercept($this->context('releases'), new RecordingHandler());
-
-        Assert::same($this->storage->calls[0]->options?->failurePolicy, FailurePolicy::Release);
-    }
-
-    public function attributePolicyWinsOverTheTransportDefault(): void
-    {
-        $interceptor = $this->interceptor(FailurePolicy::Release);
-
-        $interceptor->intercept($this->context('caches'), new RecordingHandler());
-
-        Assert::same($this->storage->calls[0]->options?->failurePolicy, FailurePolicy::Cache);
-    }
-
-    public function transportDefaultAppliesWhenTheAttributeIsSilent(): void
-    {
-        $interceptor = $this->interceptor(FailurePolicy::Release);
-
-        $interceptor->intercept($this->context('transportDefault'), new RecordingHandler());
-
-        Assert::same($this->storage->calls[0]->options?->failurePolicy, FailurePolicy::Release);
     }
 }

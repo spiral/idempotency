@@ -39,7 +39,9 @@ final class AnnotatedSubclassJob extends InheritedEntryPointJob {}
 #[Idempotent(storage: 'jobs', key: 'id')]
 final class SecondAnnotatedSubclassJob extends InheritedEntryPointJob {}
 
-/** Shares the inherited `handle()` with the annotated siblings, but carries no attribute of its own. */
+/**
+ * Shares the inherited `handle()` with the annotated siblings, but carries no attribute of its own.
+ */
 final class PlainSubclassJob extends InheritedEntryPointJob {}
 
 #[Idempotent(storage: 'jobs', key: 'id', lockTtl: 42)]
@@ -78,57 +80,6 @@ final class ClassLevelIdempotentTest
      * @var array<non-empty-string, RecordingIdempotency>
      */
     private array $storages = [];
-
-    /**
-     * An interceptor over an empty resolution stack: the attribute's arg-path supplies the key, so no
-     * transport middleware is involved and the doubles see exactly what the attribute resolved to.
-     */
-    private function interceptor(): PipelineIdempotencyInterceptor
-    {
-        $registry = new IdempotencyRegistry();
-        $this->storages = [];
-        foreach (['jobs', 'nearest', 'class-level', 'method-level'] as $alias) {
-            $this->storages[$alias] = new RecordingIdempotency();
-            $registry->register($alias, $this->storages[$alias], Guarantee::AtLeastOnce);
-        }
-
-        $container = new class implements ContainerInterface {
-            public function get(string $id): object
-            {
-                throw new \LogicException("Unexpected service {$id}");
-            }
-
-            public function has(string $id): bool
-            {
-                return false;
-            }
-        };
-
-        $config = new IdempotencyConfig([
-            'default' => 'jobs',
-            'storages' => [],
-            'transports' => ['queue' => []],
-        ]);
-
-        return new PipelineIdempotencyInterceptor(
-            $registry,
-            new DefaultKeyResolver(),
-            new DefaultArgumentKeyResolver(),
-            $container,
-            $config,
-            'queue',
-        );
-    }
-
-    /**
-     * @param class-string $job
-     */
-    private function context(string $job, string $id = 'job-1'): CallContext
-    {
-        // Exactly how spiral/queue dispatches a job: a class-string pair, no bound object, so the
-        // reflection's declaring class is the abstract base and only the target path names the job.
-        return new CallContext(Target::fromPair($job, 'handle'), ['id' => $id]);
-    }
 
     public function classAttributeOnSubclassWithInheritedMethodIsHonoured(): void
     {
@@ -213,5 +164,56 @@ final class ClassLevelIdempotentTest
         Assert::same(\count($this->storages['nearest']->calls), 1);
         // The base's lockTtl does not bleed through — the nearest attribute is taken whole.
         Assert::same($this->storages['nearest']->calls[0]->options?->lockTtl, null);
+    }
+
+    /**
+     * An interceptor over an empty resolution stack: the attribute's arg-path supplies the key, so no
+     * transport middleware is involved and the doubles see exactly what the attribute resolved to.
+     */
+    private function interceptor(): PipelineIdempotencyInterceptor
+    {
+        $registry = new IdempotencyRegistry();
+        $this->storages = [];
+        foreach (['jobs', 'nearest', 'class-level', 'method-level'] as $alias) {
+            $this->storages[$alias] = new RecordingIdempotency();
+            $registry->register($alias, $this->storages[$alias], Guarantee::AtLeastOnce);
+        }
+
+        $container = new class implements ContainerInterface {
+            public function get(string $id): object
+            {
+                throw new \LogicException("Unexpected service {$id}");
+            }
+
+            public function has(string $id): bool
+            {
+                return false;
+            }
+        };
+
+        $config = new IdempotencyConfig([
+            'default' => 'jobs',
+            'storages' => [],
+            'transports' => ['queue' => []],
+        ]);
+
+        return new PipelineIdempotencyInterceptor(
+            $registry,
+            new DefaultKeyResolver(),
+            new DefaultArgumentKeyResolver(),
+            $container,
+            $config,
+            'queue',
+        );
+    }
+
+    /**
+     * @param class-string $job
+     */
+    private function context(string $job, string $id = 'job-1'): CallContext
+    {
+        // Exactly how spiral/queue dispatches a job: a class-string pair, no bound object, so the
+        // reflection's declaring class is the abstract base and only the target path names the job.
+        return new CallContext(Target::fromPair($job, 'handle'), ['id' => $id]);
     }
 }

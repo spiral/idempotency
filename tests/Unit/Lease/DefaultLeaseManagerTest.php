@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Spiral\Idempotency\Tests\Unit\Lease;
 
 use Spiral\Idempotency\Exception\LeaseLostException;
+use Spiral\Idempotency\Internal\Lease\DefaultLeaseManager;
+use Spiral\Idempotency\Internal\Lease\Storage\InMemoryLeaseStorage;
 use Spiral\Idempotency\Lease\Acquired;
 use Spiral\Idempotency\Lease\AcquireRetry;
 use Spiral\Idempotency\Lease\AlreadyCompleted;
-use Spiral\Idempotency\Internal\Lease\DefaultLeaseManager;
 use Spiral\Idempotency\Lease\LeaseStorage;
 use Spiral\Idempotency\Lease\Locked;
-use Spiral\Idempotency\Internal\Lease\Storage\InMemoryLeaseStorage;
 use Spiral\Idempotency\Lease\StoredEntry;
 use Spiral\Idempotency\Tests\Support\MutableClock;
 use Testo\Assert;
@@ -23,11 +23,6 @@ use Testo\Test;
 #[Covers(DefaultLeaseManager::class)]
 final class DefaultLeaseManagerTest
 {
-    private function manager(MutableClock $clock): DefaultLeaseManager
-    {
-        return new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock);
-    }
-
     public function acquireOnFreeKeyReturnsAcquired(): void
     {
         $manager = $this->manager(new MutableClock());
@@ -174,5 +169,10 @@ final class DefaultLeaseManagerTest
         $result = $manager->acquire('k', 30);
 
         Assert::instanceOf($result, AcquireRetry::class);
+    }
+
+    private function manager(MutableClock $clock): DefaultLeaseManager
+    {
+        return new DefaultLeaseManager(new InMemoryLeaseStorage($clock), $clock);
     }
 }

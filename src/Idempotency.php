@@ -26,7 +26,7 @@ interface Idempotency
      * This programmatic path takes the {@see $key} as the final, authoritative key — it is NOT
      * namespaced automatically. Operation-identity namespacing (so the same client key on two endpoints
      * does not collide) is applied only on the attribute/interceptor path via
-     * {@see \Spiral\Idempotency\Attribute\Idempotent::$scope}. A direct caller that needs the same
+     * {@see Attribute\Idempotent::$scope}. A direct caller that needs the same
      * isolation composes it itself, e.g. via {@see KeyResolver::resolve()} (available as a
      * service) with an explicit parent key.
      *

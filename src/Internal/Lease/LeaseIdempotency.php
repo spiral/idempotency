@@ -49,7 +49,7 @@ use Spiral\Serializer\SerializerInterface;
  * downgrades the {@see LeaseLostException} raised by the manager to a logger warning (via {@see terminal()})
  * and still returns the value / rethrows the original throwable — it only skips caching the outcome, since
  * the record now belongs to the new owner. The strict "throw on lost lease" contract stays in the
- * {@see \Spiral\Idempotency\Lease\LeaseManager} for the future renewal middleware. Until that
+ * {@see LeaseManager} for the future renewal middleware. Until that
  * middleware exists, a handler MUST finish within its lock TTL; a lost lease means the TTL is too short.
  *
  * @internal Built per storage alias by the factory; consumers resolve {@see Idempotency}

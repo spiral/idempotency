@@ -41,11 +41,20 @@ enum Guarantee
     private const int AT_MOST = 0b10;
 
     /**
+     * Whether a driver providing $this can back a storage alias that declares {@see $required}: it must
+     * carry *every* property the alias requires (provided ⊇ required). AtLeastOnce and AtMostOnce are
+     * incomparable — only ExactlyOnce satisfies either of them (and itself).
+     */
+    public function satisfies(self $required): bool
+    {
+        return ($this->properties() & $required->properties()) === $required->properties();
+    }
+
+    /**
      * Guarantees are a 2D lattice, not a linear scale: `≥1` (at-least) and `≤1` (at-most) are
      * independent axes, and ExactlyOnce is their intersection. A bitset of the properties a guarantee
      * carries lets {@see self::satisfies()} express "provided ⊇ required" as a plain mask check.
      *
-     * @return int
      */
     private function properties(): int
     {
@@ -54,15 +63,5 @@ enum Guarantee
             self::AtMostOnce => self::AT_MOST,
             self::ExactlyOnce => self::AT_LEAST | self::AT_MOST,
         };
-    }
-
-    /**
-     * Whether a driver providing $this can back a storage alias that declares {@see $required}: it must
-     * carry *every* property the alias requires (provided ⊇ required). AtLeastOnce and AtMostOnce are
-     * incomparable — only ExactlyOnce satisfies either of them (and itself).
-     */
-    public function satisfies(self $required): bool
-    {
-        return ($this->properties() & $required->properties()) === $required->properties();
     }
 }

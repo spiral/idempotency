@@ -11,6 +11,4 @@ namespace Spiral\Idempotency\Exception;
  *
  * @api
  */
-final class NonDeterministicKeyException extends IdempotencyException
-{
-}
+final class NonDeterministicKeyException extends IdempotencyException {}

@@ -117,7 +117,7 @@ final class IdempotencyRegistryTest
 
     private function driver(Guarantee $guarantee): Idempotency
     {
-        return new class ($guarantee) implements Idempotency, GuaranteeProvider {
+        return new class($guarantee) implements Idempotency, GuaranteeProvider {
             public function __construct(private readonly Guarantee $guarantee) {}
 
             public function execute(string $key, \Closure $operation, ?ExecuteOptions $options = null): mixed

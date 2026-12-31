@@ -6,7 +6,6 @@ namespace Spiral\Idempotency\Tests\Unit\Driver\Redis;
 
 use Spiral\Core\Container;
 use Spiral\Idempotency\Driver\Redis\Internal\RedisLeaseFactory;
-use Spiral\Idempotency\Driver\Redis\PredisCommands;
 use Spiral\Idempotency\Driver\Redis\RedisCommands;
 use Spiral\Idempotency\Driver\Redis\RedisLeaseConfig;
 use Spiral\Idempotency\Exception\MisconfigurationException;

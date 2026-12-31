@@ -7,7 +7,6 @@ namespace Spiral\Idempotency\Tests\Unit\Driver\Memory;
 use Spiral\Core\Container;
 use Spiral\Idempotency\Driver\Memory\Internal\MemoryLeaseFactory;
 use Spiral\Idempotency\Driver\Memory\MemoryLeaseConfig;
-use Spiral\Idempotency\Guarantee;
 use Spiral\Idempotency\Idempotency;
 use Spiral\Idempotency\IdempotencyContext;
 use Spiral\Idempotency\IdempotencyRegistry;

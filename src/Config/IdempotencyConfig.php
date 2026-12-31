@@ -87,18 +87,6 @@ final class IdempotencyConfig extends InjectableConfig
     }
 
     /**
-     * Every configured transport stack, by transport name. Empty when the section is absent — the
-     * class default covers a config array assembled by hand as well as one loaded from a file.
-     *
-     * @return array<non-empty-string, list<class-string<\Spiral\Idempotency\Pipeline\ResolutionMiddleware>>>
-     */
-    private function getTransports(): array
-    {
-        /** @var array<non-empty-string, list<class-string<\Spiral\Idempotency\Pipeline\ResolutionMiddleware>>> */
-        return $this->config['transports'] ?? [];
-    }
-
-    /**
      * @param non-empty-string $alias
      */
     public function getStorage(string $alias): StorageConfig
@@ -123,5 +111,17 @@ final class IdempotencyConfig extends InjectableConfig
     {
         /** @var non-empty-string|null */
         return $this->config['default'] ?? null;
+    }
+
+    /**
+     * Every configured transport stack, by transport name. Empty when the section is absent — the
+     * class default covers a config array assembled by hand as well as one loaded from a file.
+     *
+     * @return array<non-empty-string, list<class-string<\Spiral\Idempotency\Pipeline\ResolutionMiddleware>>>
+     */
+    private function getTransports(): array
+    {
+        /** @var array<non-empty-string, list<class-string<\Spiral\Idempotency\Pipeline\ResolutionMiddleware>>> */
+        return $this->config['transports'] ?? [];
     }
 }

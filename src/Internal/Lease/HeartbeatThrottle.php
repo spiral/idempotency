@@ -26,7 +26,6 @@ use Spiral\Idempotency\Exception\LeaseLostException;
 final class HeartbeatThrottle
 {
     private float $lastAt;
-
     private bool $lost = false;
 
     /**

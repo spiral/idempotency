@@ -13,6 +13,4 @@ namespace Spiral\Idempotency\Exception;
  *
  * @api
  */
-final class LeaseLostException extends IdempotencyException
-{
-}
+final class LeaseLostException extends IdempotencyException {}

@@ -114,7 +114,7 @@ final class PipelineTest
 
     private function wrapping(string $name): ResolutionMiddleware
     {
-        return new class ($name) implements ResolutionMiddleware {
+        return new class($name) implements ResolutionMiddleware {
             public function __construct(private readonly string $name) {}
 
             public function process(IdempotencyCall $call, callable $next): mixed

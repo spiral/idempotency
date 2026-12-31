@@ -13,12 +13,18 @@ namespace Spiral\Idempotency\Pipeline;
  */
 enum FailureKind
 {
-    /** Exception as a valid outcome (422, "no funds") → complete(success=false), cached. */
+    /**
+     * Exception as a valid outcome (422, "no funds") → complete(success=false), cached.
+     */
     case Domain;
 
-    /** User explicitly marked the outcome unrecoverable → error() (abort without re-enqueue) + report. */
+    /**
+     * User explicitly marked the outcome unrecoverable → error() (abort without re-enqueue) + report.
+     */
     case Bug;
 
-    /** Infra/external, a retry is meaningful → abort() + re-enqueue by the retry middleware. */
+    /**
+     * Infra/external, a retry is meaningful → abort() + re-enqueue by the retry middleware.
+     */
     case Infrastructure;
 }

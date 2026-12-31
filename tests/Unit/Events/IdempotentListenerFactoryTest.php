@@ -11,11 +11,11 @@ use Spiral\Idempotency\ArgumentKeyResolver;
 use Spiral\Idempotency\Attribute\Idempotent;
 use Spiral\Idempotency\Events\HasIdempotencyKey;
 use Spiral\Idempotency\Events\IdempotentListenerFactory;
-use Spiral\Idempotency\ExecuteOptions;
 use Spiral\Idempotency\Exception\LockedException;
 use Spiral\Idempotency\Exception\MisconfigurationException;
 use Spiral\Idempotency\Exception\MissingKeyException;
 use Spiral\Idempotency\Exception\OutcomeUnknownException;
+use Spiral\Idempotency\ExecuteOptions;
 use Spiral\Idempotency\FailurePolicy;
 use Spiral\Idempotency\Guarantee;
 use Spiral\Idempotency\Idempotency;
@@ -202,7 +202,9 @@ final class LockedIdempotency implements Idempotency
  */
 final class ConsumedIdempotency implements Idempotency
 {
-    /** @param non-empty-string|null $nestedKey */
+    /**
+     * @param non-empty-string|null $nestedKey
+     */
     public function __construct(private readonly ?string $nestedKey = null) {}
 
     public function execute(string $key, \Closure $operation, ?ExecuteOptions $options = null): mixed

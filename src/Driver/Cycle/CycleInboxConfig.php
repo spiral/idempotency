@@ -35,7 +35,7 @@ final class CycleInboxConfig extends StorageConfig
      * @param FlushMode $flushMode when the scoped Entity Manager flushes its pending changes
      * @param int|null $retentionTtl dedup-record retention, seconds. `null` (default) keeps records
      *        forever (the inbox's dedup guarantee never weakens; GC skips this storage). A positive
-     *        value lets {@see \Spiral\Idempotency\Driver\Cycle\CycleGarbageCollector} delete rows whose
+     *        value lets {@see CycleGarbageCollector} delete rows whose
      *        `create_time` is older than `now - retentionTtl`.
      *        IMPORTANT: enabling retention narrows the deduplication window — once a record is swept, a
      *        delayed duplicate (late redelivery/replay) is no longer recognized and RE-EXECUTES. Choose

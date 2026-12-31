@@ -28,37 +28,6 @@ final class JobFixture
 #[Covers(QueueKeyMiddleware::class)]
 final class QueueKeyMiddlewareTest
 {
-    /**
-     * @param array<string, list<string>> $headers
-     */
-    private function jobContext(array $headers = [], mixed $id = null): CallContext
-    {
-        $target = Target::fromReflectionMethod(
-            new \ReflectionMethod(JobFixture::class, 'consume'),
-            new JobFixture(),
-        );
-
-        // Consume-side headers and the broker job id travel as call ARGUMENTS, matching Spiral's queue
-        // Handler: new CallContext($target, ['driver', 'queue', 'id', 'payload', 'headers']).
-        $arguments = ['headers' => $headers];
-        if ($id !== null) {
-            $arguments['id'] = $id;
-        }
-
-        return new CallContext($target, $arguments);
-    }
-
-    private function call(mixed $context, ?string $key = null, ?string $keyScope = null): IdempotencyCall
-    {
-        return new IdempotencyCall(
-            context: $context,
-            operation: static fn(): mixed => null,
-            options: new ExecuteOptions(),
-            key: $key,
-            keyScope: $keyScope,
-        );
-    }
-
     public function passesThroughWhenKeyAlreadyResolved(): void
     {
         $middleware = new QueueKeyMiddleware(new DefaultKeyResolver());
@@ -205,5 +174,36 @@ final class QueueKeyMiddlewareTest
         Expect::exception(MissingKeyException::class);
 
         $middleware->process($call, static fn(IdempotencyCall $call): mixed => null);
+    }
+
+    /**
+     * @param array<string, list<string>> $headers
+     */
+    private function jobContext(array $headers = [], mixed $id = null): CallContext
+    {
+        $target = Target::fromReflectionMethod(
+            new \ReflectionMethod(JobFixture::class, 'consume'),
+            new JobFixture(),
+        );
+
+        // Consume-side headers and the broker job id travel as call ARGUMENTS, matching Spiral's queue
+        // Handler: new CallContext($target, ['driver', 'queue', 'id', 'payload', 'headers']).
+        $arguments = ['headers' => $headers];
+        if ($id !== null) {
+            $arguments['id'] = $id;
+        }
+
+        return new CallContext($target, $arguments);
+    }
+
+    private function call(mixed $context, ?string $key = null, ?string $keyScope = null): IdempotencyCall
+    {
+        return new IdempotencyCall(
+            context: $context,
+            operation: static fn(): mixed => null,
+            options: new ExecuteOptions(),
+            key: $key,
+            keyScope: $keyScope,
+        );
     }
 }

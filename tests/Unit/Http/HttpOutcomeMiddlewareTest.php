@@ -21,32 +21,6 @@ use Testo\Test;
 #[Covers(HttpOutcomeMiddleware::class)]
 final class HttpOutcomeMiddlewareTest
 {
-    private function middleware(): HttpOutcomeMiddleware
-    {
-        $psr17 = new Psr17Factory();
-
-        return new HttpOutcomeMiddleware($psr17, $psr17);
-    }
-
-    /**
-     * Runs the middleware around a driver handler that throws, as the interceptor terminal would.
-     */
-    private function answer(\Throwable $thrown): ResponseInterface
-    {
-        $call = new IdempotencyCall(
-            context: new \stdClass(),
-            operation: static fn(): mixed => null,
-            options: new ExecuteOptions(),
-        );
-
-        $response = $this->middleware()->process($call, static function (IdempotencyCall $c) use ($thrown): never {
-            throw $thrown;
-        });
-        \assert($response instanceof ResponseInterface);
-
-        return $response;
-    }
-
     public function outcomeUnknownIsAConflictWithoutRetryAfter(): void
     {
         $response = $this->answer(new OutcomeUnknownException('k', final: true));
@@ -112,5 +86,31 @@ final class HttpOutcomeMiddlewareTest
         Assert::same($response->getStatusCode(), 409);
         Assert::same($response->getHeaderLine('Retry-After'), '7');
         Assert::same($response->getHeaderLine('Idempotency-Key'), 'k');
+    }
+
+    private function middleware(): HttpOutcomeMiddleware
+    {
+        $psr17 = new Psr17Factory();
+
+        return new HttpOutcomeMiddleware($psr17, $psr17);
+    }
+
+    /**
+     * Runs the middleware around a driver handler that throws, as the interceptor terminal would.
+     */
+    private function answer(\Throwable $thrown): ResponseInterface
+    {
+        $call = new IdempotencyCall(
+            context: new \stdClass(),
+            operation: static fn(): mixed => null,
+            options: new ExecuteOptions(),
+        );
+
+        $response = $this->middleware()->process($call, static function (IdempotencyCall $c) use ($thrown): never {
+            throw $thrown;
+        });
+        \assert($response instanceof ResponseInterface);
+
+        return $response;
     }
 }

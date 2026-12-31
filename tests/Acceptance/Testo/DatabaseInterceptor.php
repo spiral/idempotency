@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Spiral\Idempotency\Tests\Acceptance\Testo;
 
 use Psr\Log\LoggerInterface;
+use Testo\Common\Messenger;
 use Testo\Core\Context\CaseInfo;
 use Testo\Core\Context\CaseResult;
 use Testo\Core\Context\TestInfo;
 use Testo\Core\Context\TestResult;
 use Testo\Core\Exception\SkipTest;
-use Testo\Common\Messenger;
 use Testo\Core\Value\Status;
 use Testo\Core\Value\TestType;
 use Testo\Filter\Group;
