@@ -9,6 +9,7 @@ use Cycle\Database\Query\InsertQuery;
 use Cycle\Database\Query\OnConflict;
 use Cycle\Database\Query\QueryParameters;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Spiral\Idempotency\Exception\MisconfigurationException;
 use Spiral\Idempotency\Exception\OutcomeUnknownException;
 use Spiral\Idempotency\ExecuteOptions;
@@ -61,6 +62,7 @@ final readonly class CycleAtMostOnceDriver implements Idempotency, GuaranteeProv
         private string $table = 'idempotency_at_most_once',
         ?SerializerInterface $serializer = null,
         private bool $cacheResult = false,
+        private ?LoggerInterface $logger = null,
     ) {
         $this->serializer = $serializer ?? new PhpSerializer();
     }
@@ -106,16 +108,33 @@ final readonly class CycleAtMostOnceDriver implements Idempotency, GuaranteeProv
         }
 
         if ($this->cacheResult) {
-            // Best-effort ONLY: a crash before this UPDATE loses the cache, not the dedup. A `null` result
-            // is stored serialized as well: the column's NULL is reserved for "no outcome stored".
+            // A `null` result is stored serialized as well: the column's NULL is reserved for "no outcome stored".
+            $this->store($db, $key, $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Best-effort ONLY: the effect has already happened, so a failed write is logged rather than thrown —
+     * an exception here would report a completed effect as failed, and its retry would be refused anyway.
+     * A crash before the write loses the cache, not the dedup.
+     */
+    private function store(DatabaseInterface $db, string $key, mixed $value): void
+    {
+        try {
             $db->update(
                 $this->table,
                 ['result' => (string) $this->serializer->serialize($value)],
                 ['key' => $key],
             )->run();
+        } catch (\Throwable $e) {
+            $this->logger?->warning(
+                'Idempotency at-most-once result for key "{key}" was not cached; the effect ran, '
+                . 'a duplicate will get an unknown outcome.',
+                ['key' => $key, 'exception' => $e],
+            );
         }
-
-        return $value;
     }
 
     /**
