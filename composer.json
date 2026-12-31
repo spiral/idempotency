@@ -18,13 +18,13 @@
         "yiisoft/friendly-exception": "^1.1"
     },
     "require-dev": {
+        "bamarni/composer-bin-plugin": "^1.9",
         "cycle/database": "^2.21",
         "cycle/schema-builder": "^2.12",
         "cycle/skills": "1.x-dev",
         "cycle/transaction": "^1.1",
         "google/common-protos": "^3.1 || ^4.0",
         "google/protobuf": "^3.7 || ^4.0 || ^5.0",
-        "infection/infection": "^0.33.2",
         "llm/skills": "dev-master",
         "nyholm/psr7": "^1.8",
         "predis/predis": "^3.0",
@@ -37,7 +37,8 @@
         "spiral/queue": "^3.15",
         "spiral/roadrunner-bridge": "^4.0",
         "spiral/roadrunner-grpc": "^3.6",
-        "testo/testo": "^0.10.20",
+        "testo/bridge-infection": "^0.1.9",
+        "testo/testo": "^0.10.63",
         "vimeo/psalm": "^7"
     },
     "suggest": {
@@ -71,15 +72,33 @@
         "test:mysql": "testo --suite=Acceptance --group=driver-mysql",
         "test:redis": "testo --suite=Acceptance --group=driver-redis",
         "psalm": "psalm",
-        "infection": "infection"
+        "infect": [
+            "@putenv XDEBUG_MODE=coverage",
+            "infection --threads=max --min-msi=80 --min-covered-msi=80"
+        ],
+        "infect:ci": [
+            "@putenv XDEBUG_MODE=coverage",
+            "infection --ansi --threads=max --logger-github --show-mutations=0 --min-msi=80 --min-covered-msi=80"
+        ],
+        "infect:ci-diff": [
+            "@putenv XDEBUG_MODE=coverage",
+            "infection --ansi --threads=max --logger-github --show-mutations=0 --min-msi=80 --min-covered-msi=80 --git-diff-lines --ignore-msi-with-no-mutations"
+        ]
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "infection/extension-installer": true,
+            "bamarni/composer-bin-plugin": true,
             "llm/skills": true
+        }
+    },
+    "extra": {
+        "bamarni-bin": {
+            "bin-links": true,
+            "forward-command": false,
+            "target-directory": "vendor-bin"
         }
     }
 }
