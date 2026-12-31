@@ -1,16 +1,25 @@
+# Line-ending normalization for text files.
 * text=auto
 
-.github                export-ignore
-.*                     export-ignore
-*.dist                 export-ignore
-*.yaml                 export-ignore
-*.xml                  export-ignore
-composer.lock          export-ignore
-composer-require-*     export-ignore
-Makefile               export-ignore
-Dockerfile             export-ignore
-infection.*            export-ignore
-tests                  export-ignore
-docs                   export-ignore
-resources              export-ignore
-CLAUDE.md              export-ignore
+# PHP-aware hunk headers in `git diff`.
+*.php diff=php
+
+# List-like manifests: concurrent additions to the same list merge instead of conflicting.
+/composer.json merge=union
+
+# Default: nothing goes into the dist archive. Re-include only what the installed package needs.
+* export-ignore
+
+# Manifest and top-level documentation.
+/composer.json   -export-ignore
+/LICENSE.md      -export-ignore
+/README.md       -export-ignore
+/CHANGELOG.md    -export-ignore
+
+# Autoloaded source code.
+/src             -export-ignore
+/src/**          -export-ignore
+
+# Agent skills shipped to consumer projects (discovered by llm/skills in vendor/).
+/skills          -export-ignore
+/skills/**       -export-ignore
