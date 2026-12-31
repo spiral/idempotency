@@ -50,6 +50,7 @@ final readonly class CycleAtMostOnceFactory implements StorageFactory
             // The serializer is only ever touched when the result cache is on.
             $config->cacheResult ? $services->serializer : null,
             $config->cacheResult,
+            $services->logger,
         );
     }
 
