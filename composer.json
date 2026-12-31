@@ -18,6 +18,7 @@
         "yiisoft/friendly-exception": "^1.1"
     },
     "require-dev": {
+        "bamarni/composer-bin-plugin": "^1.9",
         "cycle/database": "^2.21",
         "cycle/schema-builder": "^2.12",
         "cycle/skills": "1.x-dev",
@@ -37,8 +38,7 @@
         "spiral/queue": "^3.15",
         "spiral/roadrunner-bridge": "^4.0",
         "spiral/roadrunner-grpc": "^3.6",
-        "testo/testo": "^0.10.20",
-        "vimeo/psalm": "^7"
+        "testo/testo": "^0.10.20"
     },
     "suggest": {
         "cycle/database": "Use the bundled Cycle driver (lease/inbox storage over a Cycle DBAL connection) — required by everything under Spiral\\Idempotency\\Driver\\Cycle.",
@@ -70,16 +70,26 @@
         "test:pgsql": "testo --suite=Acceptance --group=driver-pgsql",
         "test:mysql": "testo --suite=Acceptance --group=driver-mysql",
         "test:redis": "testo --suite=Acceptance --group=driver-redis",
-        "psalm": "psalm",
-        "infection": "infection"
+        "psalm": "psalm -c vendor-bin/psalm/psalm.xml",
+        "infection": "infection",
+        "psalm:baseline": "psalm -c vendor-bin/psalm/psalm.xml --set-baseline=vendor-bin/psalm/psalm-baseline.xml",
+        "psalm:ci": "psalm -c vendor-bin/psalm/psalm.xml --output-format=github --shepherd --show-info=false --stats --threads=4"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {
         "sort-packages": true,
         "allow-plugins": {
+            "bamarni/composer-bin-plugin": true,
             "infection/extension-installer": true,
             "llm/skills": true
+        }
+    },
+    "extra": {
+        "bamarni-bin": {
+            "bin-links": true,
+            "forward-command": false,
+            "target-directory": "vendor-bin"
         }
     }
 }
