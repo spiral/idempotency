@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.1](https://github.com/spiral/idempotency/compare/0.5.0...0.5.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **at-most-once:** log a failed result cache write in the Cycle storage instead of throwing ([#41](https://github.com/spiral/idempotency/issues/41)) ([ae6197a](https://github.com/spiral/idempotency/commit/ae6197a42455c4b559065db499efda6ec4a3663b)), refs [#40](https://github.com/spiral/idempotency/issues/40)
+
+
+### Documentation
+
+* add the README header, quality badges and an Agent skills section ([#46](https://github.com/spiral/idempotency/issues/46)) ([7646693](https://github.com/spiral/idempotency/commit/76466930bf44c25ea1060c16de530b8fa9b61558))
+
+
+### Code Refactoring
+
+* run Psalm 7.60 in CI and mark overrides with #[\Override] ([#33](https://github.com/spiral/idempotency/issues/33)) ([8755bb0](https://github.com/spiral/idempotency/commit/8755bb0e0839ebf1cd54b40fc3ebf9789910907b))
+* type the schema entity and annotate the protobuf Duration for Psalm ([8755bb0](https://github.com/spiral/idempotency/commit/8755bb0e0839ebf1cd54b40fc3ebf9789910907b))
+
 ## [0.5.0](https://github.com/spiral/idempotency/compare/0.4.1...0.5.0) (2026-10-24)
 
 
